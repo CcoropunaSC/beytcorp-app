@@ -78,35 +78,21 @@ tests/              Pruebas con la misma estructura que src/
   del criterio 14 se puede verificar de forma automática.
 - **Esquemas Zod del contenido en `src/lib/content-schema.ts`**: `content/` queda como datos
   puros, y `tests/content/content.test.ts` valida cada archivo contra su esquema.
-- **Estilo basado en `.claude/docs/ux-moderno.jpg`** (reemplaza las secciones 3.2–3.5 y 4.1 del
-  contrato): fondos oscuros casi negros (`navy-*`, sin matiz violeta), azul puro como primario
-  (`primary-500` = `#0B6BF0`, con contraste AA para texto blanco) y acentos vivos (`accent-emerald`,
-  `accent-amber`, `accent-violet`, `accent-cyan`) usados como rellenos con texto `on-accent` u
-  `on-primary`. Botones, iconos y pasos usan el degradado `bg-primary-gradient`. Títulos en Plus
-  Jakarta Sans y texto en Inter.
-- **Secciones oscuras y claras alternadas**: los colores semánticos (`canvas`, `surface-*`, `line`,
-  `ink`, `body`, `muted`, `brand`, `danger`) son variables CSS. `:root` define el tema claro y la
-  utilidad `theme-dark` lo invierte, así los mismos componentes sirven en ambos fondos. Orden:
-  hero (oscuro) → servicios (claro) → SaaS (oscuro) → proceso (claro) → nosotros (oscuro) → FAQ
-  (claro) → contacto (oscuro) → footer (oscuro). La navbar es siempre oscura y usa
-  `site.logoOnDark`.
-- **Carrusel SaaS** (`ui/carousel/`): sigue el patrón WAI-ARIA, sin autoplay. Tiene selector por
-  nombre, flechas, teclado (← →) y swipe. Todas las diapositivas se renderizan en el HTML (SEO) y
-  las inactivas quedan `inert`. Como las soluciones llevan iconos (componentes que no se pueden
-  pasar a un componente cliente), las diapositivas se renderizan en el servidor y se pasan como
-  `children` al carrusel.
-- **Tarjetas degradadas con destellos** (`ui/card/`): las variantes `blue`, `black` y `metal` (plomo)
-  combinan un degradado, estrellas tenues y un brillo en la esquina (`card-sparkle`). En las
-  grillas rotan en ese orden (`getCardSurface`), y `getContrastTone` evita iconos azules sobre la
-  tarjeta azul. `featured` (negra con borde azul) destaca el SaaS y el visual del hero, y `accent`
-  (azul) el CTA final. El acordeón de FAQ es metal cerrado y azul abierto. Los servicios usan tarjetas del mismo tamaño con la última fila centrada.
-- **Fondo espacial** (`ui/space-backdrop/`): el hero usa `public/images/hero-galaxy.webp` (galaxia
-  provisional, 26 KB) con nebulosa y estrellas que titilan. Las demás secciones oscuras usan la
-  misma nebulosa y estrellas, sin imagen. Bajo el hero hay una barra de propuestas de valor; no
-  lleva cifras porque el contrato prohíbe mostrar números de clientes o proyectos.
-- **Escala contenida**: H1 de 36 a 48 px, H2 de 24 a 36 px, cuerpo de 14 a 16 px, botones de 40 a
-  44 px de alto y secciones con `py-14 lg:py-20`, para que la página se vea completa sin hacer zoom
-  en laptops.
+- **Estilo «Papel + Cobalto»** (tokens en `src/app/globals.css`, reemplaza las secciones 3.2–3.5
+  y 4.1 del contrato): fondo claro cálido (`canvas`) con superficies blancas y texto en tinta;
+  cobalto como color de marca (`primary-500` = `#3D5AFE`, AA con texto blanco) y lima
+  (`lime-300`) como acento puntual. Colores planos, sin degradados ni brillos; sombras suaves.
+  Títulos en Inter Tight (muy ajustados) y texto en Inter; botones en forma de píldora y
+  tarjetas de esquinas amplias (`rounded-3xl`).
+- **Bloques claros y oscuros**: los colores semánticos (`canvas`, `surface-*`, `line`, `ink`,
+  `body`, `muted`, `brand`, `danger`) son variables CSS. `:root` define el tema claro y la utilidad
+  `theme-dark` (tinta) lo invierte. Orden: hero, servicios y nosotros en claro; proceso en tinta;
+  FAQ en claro alterno; contacto en un panel cobalto (`surface-blue`); footer en tinta. La navbar
+  es una cápsula clara que se vuelve translúcida al desplazarse. Portal y consola usan el tema claro.
+- **Composición**: hero en dos columnas con las capacidades en mosaico (bento); servicios en una
+  grilla de 6 columnas (destacado en tinta 4 + 2 arriba, 3 + 3 abajo); proceso con números
+  grandes; FAQ con cada pregunta en su tarjeta. El fondo decorativo (`AuroraBackdrop`) es una
+  retícula de puntos que se desvanece.
 - **Animaciones**: el hero usa animaciones CSS (`motion-safe:`), que corren antes de hidratar y no
   afectan el LCP. El resto usa `Reveal` (Motion con `LazyMotion` + `domAnimation`), que no anima
   si el visitante tiene activado `prefers-reduced-motion`. El scroll suave también solo se activa

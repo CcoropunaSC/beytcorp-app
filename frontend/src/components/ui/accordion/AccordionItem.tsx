@@ -1,4 +1,4 @@
-import ChevronDownIcon from '@heroicons/react/24/outline/ChevronDownIcon';
+import PlusIcon from '@heroicons/react/24/outline/PlusIcon';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -33,8 +33,8 @@ export function AccordionItem({
   return (
     <div
       className={cn(
-        'relative border-b border-line transition-colors duration-300',
-        isOpen && 'border-b-primary-500/40',
+        'relative rounded-2xl border border-line bg-surface-1 px-5 transition duration-300 sm:px-6',
+        isOpen ? 'border-line-strong shadow-card' : 'hover:border-line-strong',
         className,
       )}
     >
@@ -69,17 +69,17 @@ function AccordionTrigger({ id, panelId, title, isOpen, onToggle }: AccordionTri
       onClick={onToggle}
       className="group flex w-full items-center justify-between gap-6 rounded-md py-5 text-left text-ink focus-ring"
     >
-      <span className="transition-colors group-hover:text-brand">{title}</span>
+      <span className="font-medium">{title}</span>
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-full border transition duration-300 motion-reduce:transition-none',
+          'flex size-8 shrink-0 items-center justify-center rounded-full transition duration-300 motion-reduce:transition-none',
           isOpen
-            ? 'rotate-180 border-primary-500 bg-primary-500 text-on-primary'
-            : 'border-line-strong text-body',
+            ? 'rotate-45 bg-ink text-canvas'
+            : 'bg-surface-2 text-ink group-hover:bg-surface-3',
         )}
       >
-        <ChevronDownIcon className="size-4" />
+        <PlusIcon className="size-4" />
       </span>
     </button>
   );
@@ -103,7 +103,7 @@ function AccordionPanel({ id, triggerId, isOpen, children }: AccordionPanelProps
       )}
     >
       <div className="overflow-hidden">
-        <div className="max-w-3xl pr-14 pb-6 text-sm leading-relaxed text-body sm:text-base">
+        <div className="max-w-3xl pr-10 pb-6 text-sm leading-relaxed text-body sm:pr-14 sm:text-base">
           {children}
         </div>
       </div>

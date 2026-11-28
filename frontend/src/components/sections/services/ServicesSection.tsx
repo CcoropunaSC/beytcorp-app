@@ -13,17 +13,21 @@ export interface ServicesSectionProps {
 
 const TITLE_ID = 'services-title';
 
+/** Ancho de cada pieza en la grilla de 6 columnas: 4 + 2 arriba, 3 + 3 abajo. */
+const SPANS = [
+  'md:col-span-2 lg:col-span-4',
+  'lg:col-span-2',
+  'lg:col-span-3',
+  'md:col-span-2 lg:col-span-3',
+] as const;
+
 /**
- * Grilla de servicios: el destacado (software a medida) ocupa todo el ancho y el resto
- * se reparte en tarjetas iguales debajo.
+ * Mosaico de servicios: el destacado (software a medida) es la pieza grande en tinta y el resto
+ * se reparte a su lado y debajo en tarjetas blancas.
  */
 export function ServicesSection({ id, content }: ServicesSectionProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={TITLE_ID}
-      className="relative bg-canvas py-20 theme-dark lg:py-28"
-    >
+    <section id={id} aria-labelledby={TITLE_ID} className="relative bg-canvas py-24 lg:py-32">
       <Container>
         <SectionHeading
           index={1}
@@ -33,14 +37,14 @@ export function ServicesSection({ id, content }: ServicesSectionProps) {
           titleId={TITLE_ID}
           description={content.description}
         />
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:gap-5">
           {content.items.map((item, index) => (
-            <li key={item.id} className={cn(item.featured && 'md:col-span-2 lg:col-span-3')}>
+            <li key={item.id} className={cn(SPANS[index % SPANS.length])}>
               <Reveal delay={(index % 3) * 0.08} className="h-full">
                 {item.featured ? (
                   <FeaturedServiceCard item={item} linkLabel={content.linkLabel} />
                 ) : (
-                  <ServiceCard item={item} linkLabel={content.linkLabel} />
+                  <ServiceCard item={item} linkLabel={content.linkLabel} position={index + 1} />
                 )}
               </Reveal>
             </li>

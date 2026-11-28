@@ -1,3 +1,4 @@
+import { AuroraBackdrop } from '@/components/ui/aurora-backdrop/AuroraBackdrop';
 import { Container } from '@/components/ui/container/Container';
 import { Reveal } from '@/components/ui/reveal/Reveal';
 import { SectionHeading } from '@/components/ui/section-heading/SectionHeading';
@@ -11,10 +12,15 @@ export interface ProcessSectionProps {
 
 const TITLE_ID = 'process-title';
 
-/** Línea de tiempo: vertical en móvil y horizontal en escritorio, con marcadores sobre una línea fina. */
+/** Proceso en tinta: lista vertical en móvil y cinco columnas en escritorio, con números grandes. */
 export function ProcessSection({ id, content }: ProcessSectionProps) {
   return (
-    <section id={id} aria-labelledby={TITLE_ID} className="bg-canvas-alt py-20 lg:py-28">
+    <section
+      id={id}
+      aria-labelledby={TITLE_ID}
+      className="relative isolate overflow-hidden bg-canvas py-24 theme-dark lg:py-32"
+    >
+      <AuroraBackdrop intensity="soft" />
       <Container>
         <SectionHeading
           index={2}
@@ -24,8 +30,8 @@ export function ProcessSection({ id, content }: ProcessSectionProps) {
           titleId={TITLE_ID}
           description={content.description}
         />
-        <Reveal className="mt-14">
-          <ol className="grid gap-0 lg:grid-cols-5 lg:gap-6">
+        <Reveal className="mt-16 lg:mt-20">
+          <ol className="grid lg:grid-cols-5">
             {content.steps.map((step, index) => (
               <ProcessStepItem
                 key={step.id}

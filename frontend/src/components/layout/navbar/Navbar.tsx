@@ -40,19 +40,10 @@ function useNavbarState(items: readonly NavItem[]) {
   return { isSolid: isScrolled || isMenuOpen, isMenuOpen, toggleMenu, closeMenu, activeId };
 }
 
-/** Botón destacado (borde y texto de marca con brillo suave) para ir a las soluciones SaaS. */
+/** Botón destacado (píldora en tinta) para ir a las soluciones SaaS. */
 export function FeaturedLink({ link, className }: { link: LinkItem; className?: string }) {
   return (
-    <Button
-      as="a"
-      href={link.href}
-      size="sm"
-      variant="secondary"
-      className={cn(
-        'border-primary-400/50 bg-primary-500/10 text-brand shadow-glow-sm hover:border-primary-300 hover:bg-primary-500/20 hover:text-ink',
-        className,
-      )}
-    >
+    <Button as="a" href={link.href} size="sm" variant="contrast" className={className}>
       <CloudIcon aria-hidden="true" className="size-4" />
       {link.label}
     </Button>
@@ -86,19 +77,19 @@ function NavActions({
   );
 }
 
-/** Barra flotante: transparente arriba y cápsula de vidrio oscuro al desplazarse. */
+/** Barra flotante: transparente arriba y cápsula blanca translúcida al desplazarse. */
 export function Navbar({ logo, items, featured }: NavbarProps) {
   const { isSolid, isMenuOpen, toggleMenu, closeMenu, activeId } = useNavbarState(items);
 
   // El menú va fuera del header: un ancestro con backdrop-filter rompería su `position: fixed`.
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 theme-dark sm:px-4">
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
         <Container
           className={cn(
-            'flex h-14 items-center justify-between gap-6 rounded-2xl border pr-2 pl-4 transition duration-300 lg:pr-2 lg:pl-5',
+            'flex h-15 items-center justify-between gap-6 rounded-full border pr-2 pl-5 transition duration-300 lg:pr-2.5 lg:pl-6',
             isSolid
-              ? 'border-line bg-carbon-900/75 shadow-elevated backdrop-blur-xl'
+              ? 'border-line bg-surface-1/85 shadow-card backdrop-blur-xl'
               : 'border-transparent',
           )}
         >

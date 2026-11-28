@@ -15,11 +15,7 @@ export default function SiteLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <>
       <SkipLink targetId={MAIN_CONTENT_ID} />
-      <Navbar
-        logo={site.logoOnDark}
-        items={navigation.main}
-        featured={navigation.featured}
-      />
+      <Navbar logo={site.logoOnDark} items={navigation.main} featured={navigation.featured} />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
         {children}
       </main>

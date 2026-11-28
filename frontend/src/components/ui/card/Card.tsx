@@ -5,8 +5,8 @@ import { cardVariants, type CardVariants } from './card.variants';
 export interface CardProps extends ComponentProps<'div'>, CardVariants {}
 
 /**
- * Tarjeta con borde fino. `default` y `elevated` siguen el tema de la sección (blanca o
- * carbón); `featured` es carbón con velo azul y `accent` azul vivo (CTA).
+ * Tarjeta de esquinas amplias. `default` y `elevated` siguen el tema de la sección (blanca o
+ * grafito); `featured` es tinta sólida y `accent` cobalto (CTA).
  * `interactive` añade elevación al hover.
  */
 export function Card({ variant, interactive, className, ...props }: CardProps) {

@@ -18,17 +18,17 @@ export interface FooterProps {
   readonly year: number;
 }
 
-/** Pie de página: marca, anclas, contacto, redes y enlaces legales. */
+/** Pie de página en tinta: marca, anclas, contacto, redes y enlaces legales. */
 export function Footer({ logo, description, navItems, contact, social, ...legal }: FooterProps) {
   return (
-    <footer className="border-t border-line bg-canvas-alt theme-dark text-body">
-      <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-4 lg:col-span-2">
+    <footer className="bg-canvas theme-dark text-body">
+      <Container className="grid gap-12 pt-20 pb-14 md:grid-cols-2 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-6">
           <BrandLogo logo={logo} className="self-start" />
-          <p className="max-w-sm leading-relaxed text-body">{description}</p>
+          <p className="max-w-sm text-lg leading-relaxed text-body">{description}</p>
           {social.length > 0 ? <FooterSocial social={social} /> : null}
         </div>
-        <FooterColumn title="Navegación">
+        <FooterColumn title="Navegación" className="lg:col-span-3">
           {navItems.map((item) => (
             <li key={item.sectionId}>
               <a href={item.href} className={footerLinkClass}>
@@ -37,7 +37,7 @@ export function Footer({ logo, description, navItems, contact, social, ...legal 
             </li>
           ))}
         </FooterColumn>
-        <FooterColumn title="Contacto">
+        <FooterColumn title="Contacto" className="lg:col-span-3">
           <FooterContactList contact={contact} />
         </FooterColumn>
       </Container>
@@ -50,8 +50,8 @@ type FooterBottomProps = Pick<FooterProps, 'legalName' | 'legalLinks' | 'year'>;
 
 function FooterBottom({ legalName, legalLinks, year }: FooterBottomProps) {
   return (
-    <div className="border-t border-line">
-      <Container className="flex flex-col gap-4 py-6 text-sm text-body sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <Container className="flex flex-col gap-4 border-t border-line py-6 text-sm text-body sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {year} {legalName}. Todos los derechos reservados.
         </p>

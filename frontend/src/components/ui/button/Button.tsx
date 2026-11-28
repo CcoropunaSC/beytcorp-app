@@ -9,7 +9,7 @@ export type ButtonProps = (ButtonAsButton | ButtonAsLink) & ButtonVariants;
 
 /**
  * Botón o enlace con el mismo contrato visual y de foco.
- * Variantes: `primary`, `secondary` (contorno), `inverse` (sobre paneles de color), `success`, `ghost`, `link`. Tamaños: `sm`, `md`, `lg`, `icon`.
+ * Variantes: `primary` (cobalto), `secondary` (contorno), `contrast` (tinta/papel), `inverse`, `success` (WhatsApp), `ghost`, `link`. Tamaños: `sm`, `md`, `lg`, `icon`.
  * Con `as="a"` se renderiza como enlace (anclas, `mailto:`, externos).
  */
 export function Button(props: ButtonProps) {

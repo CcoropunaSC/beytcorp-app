@@ -15,7 +15,7 @@ function Actions({ tenancy, href }: { tenancy: TenancyResponse; href: string }) 
     <div className="mt-auto flex flex-wrap gap-2 pt-2">
       <Link
         href={href}
-        className="rounded-lg bg-primary-gradient px-3.5 py-2 text-sm font-medium text-on-primary focus-ring"
+        className="rounded-full bg-primary-gradient px-4 py-2 text-sm font-medium text-on-primary focus-ring"
       >
         Ver detalle
       </Link>

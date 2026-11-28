@@ -1,63 +1,73 @@
 @import 'tailwindcss';
 
 /*
- * Tokens de diseño "Carbon + Signal". Son la única fuente de colores, sombras y fuentes
+ * Tokens de diseño "Papel + Cobalto". Son la única fuente de colores, sombras y fuentes
  * del proyecto: ningún componente usa valores fuera de este archivo.
  *
- * - Carbón: base casi negra con un leve matiz frío, para un look técnico.
- * - Azul vivo (primary): color protagonista de marca, acciones y realces.
- * - Verde señal (signal): solo para estados "en línea" y de éxito.
+ * - Papel: fondo claro cálido y superficies blancas; texto en tinta casi negra.
+ * - Tinta (carbon): bloques oscuros que dan ritmo (proceso, contacto, footer).
+ * - Cobalto (primary): color de marca, acciones y realces, en sintonía con el isotipo.
+ * - Lima: acento puntual para resaltar (nunca como texto sobre fondo claro).
+ * - Verde señal (signal): solo para estados de éxito y "en línea".
  */
 @theme {
-  --color-carbon-950: #050608;
-  --color-carbon-900: #08090c;
-  --color-carbon-850: #0c0e13;
-  --color-carbon-800: #11141a;
-  --color-carbon-700: #181c24;
-  --color-carbon-600: #232935;
+  --color-carbon-950: #07090d;
+  --color-carbon-900: #0b0e14;
+  --color-carbon-850: #10141b;
+  --color-carbon-800: #161b24;
+  --color-carbon-700: #1f2531;
+  --color-carbon-600: #2b3240;
 
-  /* Azul vivo y saturado (protagonista). El 500 cumple AA con texto blanco (4.8:1). */
-  --color-primary-50: #edf3ff;
-  --color-primary-100: #d9e6ff;
-  --color-primary-200: #b0ccff;
-  --color-primary-300: #7eabff;
-  --color-primary-400: #4d8aff;
-  --color-primary-500: #1f66ff;
-  --color-primary-600: #0f4fe6;
-  --color-primary-700: #0b3db8;
+  /* Cobalto. El 500 cumple AA con texto blanco (5.1:1). */
+  --color-primary-50: #eef1ff;
+  --color-primary-100: #dfe5ff;
+  --color-primary-200: #bfcaff;
+  --color-primary-300: #94a6ff;
+  --color-primary-400: #6680ff;
+  --color-primary-500: #3d5afe;
+  --color-primary-600: #2a44e0;
+  --color-primary-700: #1f33b5;
 
-  /* Verde señal: datos, automatización y estados "en línea". Siempre con texto oscuro. */
-  --color-signal-300: #9af8d6;
-  --color-signal-400: #4eeeb4;
-  --color-signal-500: #19d99a;
-  --color-signal-600: #0c9e70;
+  /* Lima: realces sobre tinta o detrás de texto oscuro. */
+  --color-lime-200: #f1ffc2;
+  --color-lime-300: #e6ff8a;
+  --color-lime-400: #d6f75e;
+  --color-lime-500: #bfe23a;
+
+  --color-signal-300: #a6f4c5;
+  --color-signal-400: #4ade80;
+  --color-signal-500: #22c55e;
+  --color-signal-600: #0e9f6e;
 
   /* Acentos de apoyo (rubros SaaS, etiquetas). */
-  --color-accent-emerald: #19d99a;
-  --color-accent-amber: #ffb547;
-  --color-accent-violet: #9b7bff;
-  --color-accent-cyan: #38c8ff;
-  --color-accent-rose: #ff6b81;
-  --color-accent-sky: #3aa6ff;
+  --color-accent-emerald: #10b981;
+  --color-accent-amber: #f5a524;
+  --color-accent-violet: #8b5cf6;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-rose: #f43f5e;
+  --color-accent-sky: #0ea5e9;
+
+  --color-whatsapp: #25d366;
 
   --color-on-primary: #ffffff;
-  --color-on-accent: #050608;
+  --color-on-accent: #07090d;
 
-  --color-glow: rgb(31 102 255 / 0.5);
-  --color-glow-signal: rgb(25 217 154 / 0.35);
+  --color-glow: rgb(61 90 254 / 0.28);
+  --color-glow-signal: rgb(34 197 94 / 0.3);
 
-  --shadow-glow: 0 0 0 1px rgb(31 102 255 / 0.45), 0 12px 40px -12px var(--color-glow);
-  --shadow-glow-sm: 0 8px 24px -10px var(--color-glow);
-  --shadow-card: 0 1px 2px rgb(5 6 8 / 0.06), 0 8px 24px -16px rgb(5 6 8 / 0.18);
-  --shadow-elevated: 0 2px 6px rgb(5 6 8 / 0.08), 0 32px 64px -32px rgb(5 6 8 / 0.45);
-  /* Brillo interior superior de botones y tarjetas oscuras. */
-  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  /* Sombras suaves y difusas (sin halos de neón). */
+  --shadow-glow: 0 0 0 1px rgb(61 90 254 / 0.35), 0 16px 40px -20px var(--color-glow);
+  --shadow-glow-sm: 0 10px 24px -14px var(--color-glow);
+  --shadow-card: 0 1px 2px rgb(11 14 20 / 0.04), 0 4px 16px -12px rgb(11 14 20 / 0.12);
+  --shadow-elevated: 0 1px 2px rgb(11 14 20 / 0.05), 0 28px 56px -28px rgb(11 14 20 / 0.28);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.12);
 
-  --animate-fade-up: fade-up 0.8s ease-out both;
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-float: float 7s ease-in-out infinite;
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
   --animate-blink: blink 1.1s steps(1) infinite;
   --animate-marquee: marquee 40s linear infinite;
+  --animate-wa-ping: wa-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes pulse-dot {
     0%,
@@ -74,7 +84,7 @@
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(24px);
+      transform: translateY(20px);
     }
     to {
       opacity: 1;
@@ -103,6 +113,18 @@
       transform: translateX(-50%);
     }
   }
+
+  @keyframes wa-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    80%,
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
 }
 
 /*
@@ -124,42 +146,42 @@
   --color-signal: var(--signal);
   --color-danger: var(--danger);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
 }
 
-/* Tema claro ("papel"): blanco y grises neutros fríos. */
+/* Tema claro ("papel"): fondo cálido, superficies blancas y tinta. */
 :root {
-  --canvas: #ffffff;
-  --canvas-alt: #f5f6f8;
+  --canvas: #f6f6f3;
+  --canvas-alt: #eeeee9;
   --surface-1: #ffffff;
-  --surface-2: #f4f5f8;
-  --surface-3: #eaecf0;
-  --line: #e4e6eb;
-  --line-strong: #cfd3db;
-  --ink: #08090c;
-  --body: #4a5162;
-  --muted: #687082;
-  --brand: #0f4fe6;
-  --signal: #0c9e70;
+  --surface-2: #f3f3ef;
+  --surface-3: #e9e9e3;
+  --line: #e3e2dc;
+  --line-strong: #cdccc4;
+  --ink: #0b0e14;
+  --body: #4a505c;
+  --muted: #6b7180;
+  --brand: #2a44e0;
+  --signal: #0e9f6e;
   --danger: #dc2626;
 }
 
-/* Tema oscuro (carbón): hero, servicios, nosotros, contacto, navbar y footer. */
+/* Tema oscuro ("tinta"): bloques de contraste (proceso, contacto, footer, menús). */
 @utility theme-dark {
-  --canvas: #07080b;
-  --canvas-alt: #0a0c10;
-  --surface-1: #0e1117;
-  --surface-2: #141821;
-  --surface-3: #1b202b;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --ink: #f5f7fa;
-  --body: #a3abba;
-  --muted: #7d8596;
-  --brand: #5b94ff;
-  --signal: #4eeeb4;
+  --canvas: #0b0e14;
+  --canvas-alt: #10141b;
+  --surface-1: #131821;
+  --surface-2: #19202b;
+  --surface-3: #222a37;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --ink: #f5f6f3;
+  --body: #a9afbc;
+  --muted: #858c9b;
+  --brand: #94a6ff;
+  --signal: #4ade80;
   --danger: #f87171;
   color: var(--ink);
   color-scheme: dark;
@@ -169,7 +191,7 @@
   html {
     color-scheme: light;
     scroll-padding-top: 6rem;
-    background-color: var(--color-carbon-900);
+    background-color: var(--canvas);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -180,7 +202,8 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -190,7 +213,7 @@
   }
 
   ::selection {
-    @apply bg-primary-500 text-on-primary;
+    @apply bg-lime-300 text-carbon-950;
   }
 
   /* Todo lo que se puede pulsar muestra la mano; deshabilitado, el cursor de no permitido. */
@@ -210,94 +233,62 @@
   }
 }
 
-/* Palabras clave: azul vivo con un brillo celeste. */
+/* Palabras clave: el color de marca del tema, con la misma fuente del título. */
 @utility text-gradient {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-primary-400),
-    var(--color-primary-500) 45%,
-    var(--color-accent-sky)
-  );
-  background-clip: text;
-  color: transparent;
+  color: var(--brand);
 }
 
-/* Botones y rellenos primarios: azul eléctrico con un brillo superior sutil. */
+/* Botones y rellenos primarios: cobalto plano. */
 @utility bg-primary-gradient {
-  background-image: linear-gradient(180deg, var(--color-primary-400), var(--color-primary-500));
+  background-color: var(--color-primary-500);
 }
 
 /*
- * Auroras: halos azules de distinto tamaño y posición (orgánicos, no uniformes).
- * `bg-aurora` para portadas oscuras; `bg-aurora-soft` para secciones de apoyo.
+ * Fondos decorativos: retícula de puntos que se desvanece hacia los bordes (sin halos).
+ * `bg-aurora` para portadas, `bg-aurora-soft` para secciones de apoyo, `bg-aurora-light` tenue.
  */
 @utility bg-aurora {
-  background-image:
-    radial-gradient(ellipse 50% 45% at 78% 12%, rgb(31 102 255 / 0.5), transparent 70%),
-    radial-gradient(ellipse 30% 30% at 92% 48%, rgb(58 166 255 / 0.22), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 8% 30%, rgb(31 102 255 / 0.22), transparent 70%),
-    radial-gradient(ellipse 35% 25% at 40% 100%, rgb(31 102 255 / 0.16), transparent 70%);
+  background-image: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
 }
 
 @utility bg-aurora-soft {
-  background-image:
-    radial-gradient(ellipse 45% 50% at 95% 5%, rgb(31 102 255 / 0.28), transparent 70%),
-    radial-gradient(ellipse 35% 40% at 0% 95%, rgb(58 166 255 / 0.12), transparent 70%);
+  background-image: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 50% 60% at 100% 0%, #000 20%, transparent 70%);
 }
 
-/* Halo azul tenue para secciones claras. */
 @utility bg-aurora-light {
-  background-image:
-    radial-gradient(ellipse 45% 40% at 85% 0%, rgb(31 102 255 / 0.1), transparent 70%),
-    radial-gradient(ellipse 35% 35% at 5% 100%, rgb(58 166 255 / 0.08), transparent 70%);
+  background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, #000 20%, transparent 70%);
 }
 
-/* Tarjeta destacada oscura: carbón con un velo azul desde arriba. */
+/* Tarjeta destacada: tinta sólida. */
 @utility surface-featured {
   @apply theme-dark;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgb(31 102 255 / 0.28), transparent 70%),
-    linear-gradient(180deg, var(--color-carbon-800), var(--color-carbon-850));
+  background-color: var(--color-carbon-900);
 }
 
-/* Bloque CTA en azul vivo con brillos celestes. */
+/* Bloque en cobalto sólido. */
 @utility surface-blue {
   @apply theme-dark;
-  --body: #dfe7ff;
-  --muted: #c2d2ff;
+  --body: #dfe5ff;
+  --muted: #c3cdff;
   --brand: #ffffff;
   --line: rgb(255 255 255 / 0.2);
   --line-strong: rgb(255 255 255 / 0.36);
-  background-image:
-    radial-gradient(ellipse 50% 70% at 100% 0%, rgb(58 166 255 / 0.55), transparent 70%),
-    radial-gradient(ellipse 40% 60% at 0% 100%, rgb(11 61 184 / 0.7), transparent 70%),
-    linear-gradient(
-      135deg,
-      var(--color-primary-400),
-      var(--color-primary-500) 50%,
-      var(--color-primary-600)
-    );
+  background-color: var(--color-primary-600);
 }
 
-/* Línea fina con degradado, para separadores y líneas de tiempo. */
+/* Línea fina para separadores y líneas de tiempo. */
 @utility light-line {
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-primary-400),
-    var(--color-accent-sky),
-    transparent
-  );
+  background-color: var(--line-strong);
 }
 
 @utility light-line-vertical {
-  background-image: linear-gradient(
-    180deg,
-    transparent,
-    var(--color-primary-400),
-    var(--color-accent-sky),
-    transparent
-  );
+  background-color: var(--line-strong);
 }
 
 /* Desvanece los bordes laterales (marquesinas). */
@@ -307,5 +298,5 @@
 
 /* Anillo de foco visible común (sección 11.7). */
 @utility focus-ring {
-  @apply focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none;
+  @apply focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none;
 }

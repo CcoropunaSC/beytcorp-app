@@ -30,12 +30,13 @@ export const MAIN_CONTENT_ID = 'contenido';
  * `themeColor`). Deben reflejar los tokens de `globals.css`.
  */
 export const BRAND_COLORS = {
-  carbon950: '#050608',
-  carbon900: '#08090C',
-  carbon800: '#11141A',
-  primary500: '#1F66FF',
-  primary400: '#4D8AFF',
-  accentSky: '#3AA6FF',
-  white: '#F5F7FA',
-  body: '#A3ABBA',
+  carbon950: '#07090D',
+  carbon900: '#0B0E14',
+  carbon800: '#161B24',
+  primary500: '#3D5AFE',
+  primary400: '#6680FF',
+  accentSky: '#D6F75E',
+  paper: '#F6F6F3',
+  white: '#F5F6F3',
+  body: '#A9AFBC',
 } as const;

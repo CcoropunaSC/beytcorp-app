@@ -30,7 +30,7 @@ function ShellNav({ area, links }: { area: string; links: readonly ShellLink[] }
 
 function AreaBadge({ area, icon: Icon }: { area: string; icon: HeroIconComponent }) {
   return (
-    <span className="hidden items-center gap-1.5 rounded-md border border-line px-2 py-0.5 font-mono text-[0.6875rem] tracking-wider text-muted uppercase sm:inline-flex">
+    <span className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-body sm:inline-flex">
       <Icon aria-hidden="true" className="size-3.5" />
       {area}
     </span>
@@ -55,8 +55,8 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-canvas theme-dark text-ink">
-      <header className="sticky top-0 z-40 border-b border-line bg-carbon-900/90 backdrop-blur-xl">
+    <div className="min-h-dvh bg-canvas text-ink">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface-1/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <BrandLogo logo={site.logoOnDark} />

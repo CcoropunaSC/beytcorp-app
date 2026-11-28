@@ -19,13 +19,16 @@ export interface SaasSolutionCardProps {
 /** Qué más trae el detalle y el enlace para verlo. */
 function CardFooter({ name, href, more }: { name: string; href: string; more: number }) {
   return (
-    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
       <p className="text-sm text-muted">
         {more > 0 ? `+${more} módulos más, capturas y planes` : 'Capturas y planes'}
       </p>
-      <Button as="a" href={href} aria-label={`Ver detalle de ${name}`}>
+      <Button as="a" href={href} variant="contrast" aria-label={`Ver detalle de ${name}`}>
         Ver detalle
-        <ArrowRightIcon aria-hidden="true" className="size-4" />
+        <ArrowRightIcon
+          aria-hidden="true"
+          className="size-4 transition-transform group-hover/btn:translate-x-0.5"
+        />
       </Button>
     </div>
   );
@@ -39,23 +42,23 @@ export function SaasSolutionCard({ solution, modulesTitle, href }: SaasSolutionC
   const { name, description, sector, modules } = solution;
   const more = modules.length - CARD_MODULES;
   return (
-    <Card variant="elevated" className="flex h-full flex-col gap-6 p-6 sm:p-8">
+    <Card interactive className="group flex h-full flex-col gap-7 p-6 sm:p-9">
       <ul className="flex flex-wrap gap-2" aria-label="Tags">
         {sector.tags.map((tag) => (
           <li key={tag}>
-            <Badge appearance="solid" tone={sector.tone} size="lg" dot>
+            <Badge appearance="solid" tone={sector.tone} dot>
               {tag}
             </Badge>
           </li>
         ))}
       </ul>
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          <Link href={href} className="focus-ring hover:underline">
+        <h2 className="text-3xl font-semibold tracking-[-0.035em] text-ink sm:text-4xl">
+          <Link href={href} className="focus-ring">
             {name}
           </Link>
         </h2>
-        <p className="mt-2 text-base leading-relaxed text-body">{description}</p>
+        <p className="mt-3 text-base leading-relaxed text-body sm:text-lg">{description}</p>
       </div>
       <SaasModuleList
         title={modulesTitle}

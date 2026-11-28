@@ -17,14 +17,14 @@ export function AuthCard({
   return (
     <main
       id="contenido"
-      className="relative isolate flex min-h-dvh items-center justify-center bg-canvas px-4 py-16 theme-dark"
+      className="relative isolate flex min-h-dvh items-center justify-center bg-canvas px-4 py-16"
     >
       <AuroraBackdrop intensity="strong" />
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface-1/90 p-8 shadow-elevated backdrop-blur-xl">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-surface-1 p-8 shadow-elevated sm:p-10">
         <div className="mb-8 flex justify-center">
           <BrandLogo logo={site.logoOnDark} />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-ink">{title}</h1>
         <p className="mt-2 mb-6 text-sm text-body">{description}</p>
         {children}
         <p className="mt-6 text-center text-sm text-muted">

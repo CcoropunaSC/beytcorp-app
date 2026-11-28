@@ -6,7 +6,7 @@ export interface ProcessStepItemProps extends Pick<ProcessStep, 'title' | 'descr
   readonly isLast?: boolean;
 }
 
-/** Paso de la línea de tiempo: marcador sobre la línea, índice monoespaciado, icono y detalle. */
+/** Paso del proceso: número grande, icono, título y detalle, sobre una línea fina. */
 export function ProcessStepItem({
   position,
   title,
@@ -19,24 +19,28 @@ export function ProcessStepItem({
   return (
     <li
       className={cn(
-        'group relative border-l border-line-strong pb-10 pl-8',
-        'lg:border-t lg:border-l-0 lg:pt-8 lg:pb-0 lg:pl-0',
-        isLast && 'border-l-transparent pb-0 lg:border-l-transparent',
+        'group relative flex gap-6 border-t border-line py-8',
+        'lg:flex-col lg:gap-10 lg:border-t-0 lg:border-l lg:px-6 lg:py-2',
+        isLast && 'border-b lg:border-b-0',
+        position === 1 && 'lg:border-l-0 lg:pl-0',
       )}
     >
-      <span
+      <p
         aria-hidden="true"
-        className="absolute top-0 -left-[5px] size-2.5 rounded-full bg-primary-500 ring-4 ring-primary-500/15 lg:-top-[5px] lg:left-0"
-      />
-      <p className="font-mono text-xs text-muted">
-        <span className="sr-only">Paso </span>
+        className="w-14 shrink-0 font-display text-5xl leading-none font-semibold tracking-[-0.05em] text-brand transition-colors duration-300 group-hover:text-lime-300 lg:w-auto lg:text-7xl"
+      >
         {label}
       </p>
-      <div className="mt-3 flex items-center gap-3">
-        <Icon aria-hidden="true" className="size-5 text-brand" />
-        <h3 className="text-lg font-semibold text-ink">{title}</h3>
+      <div>
+        <div className="flex items-center gap-2.5">
+          <Icon aria-hidden="true" className="size-5 text-muted" />
+          <h3 className="text-xl font-semibold tracking-tight text-ink">
+            <span className="sr-only">Paso {position}: </span>
+            {title}
+          </h3>
+        </div>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-body">{description}</p>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-body">{description}</p>
     </li>
   );
 }

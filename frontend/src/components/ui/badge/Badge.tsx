@@ -2,59 +2,56 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
 
-export const badgeVariants = cva(
-  'inline-flex items-center gap-2 rounded-full border font-mono font-medium tracking-wider uppercase',
-  {
-    variants: {
-      appearance: {
-        soft: 'border-primary-400/30 bg-primary-500/10 text-brand backdrop-blur-sm',
-        solid: 'border-transparent shadow-md',
-      },
-      tone: {
-        primary: '',
-        cyan: '',
-        emerald: '',
-        amber: '',
-        violet: '',
-      },
-      size: {
-        sm: 'px-3 py-1 text-[0.6875rem]',
-        lg: 'px-3.5 py-1.5 text-xs',
-      },
+export const badgeVariants = cva('inline-flex items-center gap-2 rounded-full border font-medium', {
+  variants: {
+    appearance: {
+      soft: 'border-line bg-surface-1 text-ink',
+      solid: 'border-transparent',
     },
-    compoundVariants: [
-      {
-        appearance: 'solid',
-        tone: 'primary',
-        className: 'bg-primary-gradient text-on-primary shadow-primary-500/40',
-      },
-      {
-        appearance: 'solid',
-        tone: 'cyan',
-        className: 'bg-accent-cyan text-on-accent shadow-accent-cyan/40',
-      },
-      {
-        appearance: 'solid',
-        tone: 'emerald',
-        className: 'bg-accent-emerald text-on-accent shadow-accent-emerald/40',
-      },
-      {
-        appearance: 'solid',
-        tone: 'amber',
-        className: 'bg-accent-amber text-on-accent shadow-accent-amber/40',
-      },
-      {
-        appearance: 'solid',
-        tone: 'violet',
-        className: 'bg-accent-violet text-on-primary shadow-accent-violet/40',
-      },
-    ],
-    defaultVariants: { appearance: 'soft', tone: 'primary', size: 'sm' },
+    tone: {
+      primary: '',
+      cyan: '',
+      emerald: '',
+      amber: '',
+      violet: '',
+    },
+    size: {
+      sm: 'px-2.5 py-0.5 text-xs',
+      lg: 'px-3 py-1 text-[0.8125rem]',
+    },
   },
-);
+  compoundVariants: [
+    {
+      appearance: 'solid',
+      tone: 'primary',
+      className: 'bg-primary-500/10 text-brand',
+    },
+    {
+      appearance: 'solid',
+      tone: 'cyan',
+      className: 'bg-accent-cyan/12 text-ink',
+    },
+    {
+      appearance: 'solid',
+      tone: 'emerald',
+      className: 'bg-accent-emerald/12 text-ink',
+    },
+    {
+      appearance: 'solid',
+      tone: 'amber',
+      className: 'bg-accent-amber/15 text-ink',
+    },
+    {
+      appearance: 'solid',
+      tone: 'violet',
+      className: 'bg-accent-violet/12 text-ink',
+    },
+  ],
+  defaultVariants: { appearance: 'soft', tone: 'primary', size: 'sm' },
+});
 
 const dotTone = {
-  primary: 'bg-primary-400',
+  primary: 'bg-primary-500',
   cyan: 'bg-accent-cyan',
   emerald: 'bg-accent-emerald',
   amber: 'bg-accent-amber',
@@ -67,12 +64,11 @@ export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof 
 }
 
 /**
- * Etiqueta monoespaciada en forma de píldora. `appearance`: `soft` (contorno azul, punto verde
- * "en línea") o `solid` (relleno vivo).
+ * Etiqueta en forma de píldora. `appearance`: `soft` (contorno neutro) o `solid` (fondo teñido
+ * del tono, con punto de color).
  * Tonos: `primary`, `cyan`, `emerald`, `amber`, `violet`. Tamaños `sm` y `lg`.
  */
 export function Badge({ appearance, tone, size, dot, className, children, ...props }: BadgeProps) {
-  const isSolid = appearance === 'solid';
   return (
     <span className={cn(badgeVariants({ appearance, tone, size }), className)} {...props}>
       {dot ? (
@@ -80,7 +76,7 @@ export function Badge({ appearance, tone, size, dot, className, children, ...pro
           aria-hidden="true"
           className={cn(
             'size-2 rounded-full motion-safe:animate-pulse-dot',
-            isSolid ? 'bg-current' : dotTone[tone ?? 'primary'],
+            dotTone[tone ?? 'primary'],
           )}
         />
       ) : null}

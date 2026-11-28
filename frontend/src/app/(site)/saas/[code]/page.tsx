@@ -67,9 +67,9 @@ export default async function SaasProductPage({ params }: Params) {
   return (
     <section
       aria-label={solution.name}
-      className="relative isolate min-h-dvh overflow-hidden bg-canvas pt-32 pb-20 theme-dark lg:pt-40 lg:pb-28"
+      className="relative isolate min-h-dvh overflow-hidden bg-canvas pt-32 pb-24 lg:pt-40 lg:pb-32"
     >
-      <AuroraBackdrop intensity="soft" />
+      <AuroraBackdrop intensity="strong" />
       <JsonLd data={buildSoftwareJsonLd(solution, url, site)} />
       <Container>
         <nav aria-label="Ruta" className="mb-6 text-sm text-body">
@@ -78,7 +78,7 @@ export default async function SaasProductPage({ params }: Params) {
           </Link>{' '}
           / <span className="text-ink">{solution.name}</span>
         </nav>
-        <Card variant="elevated" className="p-4 sm:p-6 lg:p-8">
+        <Card className="p-5 sm:p-8 lg:p-10">
           <SaasSolutionDetail
             solution={solution}
             modulesTitle={saas.allModulesTitle}

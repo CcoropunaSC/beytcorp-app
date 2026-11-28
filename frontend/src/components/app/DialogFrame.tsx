@@ -66,7 +66,7 @@ export function DialogFrame({
       aria-labelledby={titleId}
       onClose={onClose}
       className={cn(
-        'm-auto max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto rounded-2xl border border-line bg-surface-1 p-0 text-left text-pretty [overflow-wrap:anywhere] text-ink shadow-elevated backdrop:bg-carbon-950/70 backdrop:backdrop-blur-sm',
+        'm-auto max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto rounded-3xl border border-line bg-surface-1 p-0 text-left text-pretty [overflow-wrap:anywhere] text-ink shadow-elevated backdrop:bg-carbon-950/70 backdrop:backdrop-blur-sm',
         wide ? 'w-[min(52rem,calc(100vw-2rem))]' : 'w-[min(30rem,calc(100vw-2rem))]',
       )}
     >

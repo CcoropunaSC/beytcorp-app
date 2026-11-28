@@ -11,14 +11,14 @@ export interface DeviceFrameProps extends SaasScreenshot {
 export function DeviceFrame({ src, alt, caption, sizes, className }: DeviceFrameProps) {
   return (
     <figure className={cn('flex flex-col gap-3', className)}>
-      <div className="overflow-hidden rounded-xl border border-line bg-canvas-alt shadow-elevated">
+      <div className="overflow-hidden rounded-2xl border border-line bg-canvas-alt shadow-elevated">
         <div
           className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-4 py-2.5"
           aria-hidden="true"
         >
-          <span className="size-2.5 rounded-full bg-accent-rose" />
-          <span className="size-2.5 rounded-full bg-accent-amber" />
-          <span className="size-2.5 rounded-full bg-accent-emerald" />
+          <span className="size-2.5 rounded-full bg-line-strong" />
+          <span className="size-2.5 rounded-full bg-line-strong" />
+          <span className="size-2.5 rounded-full bg-line-strong" />
         </div>
         <Image
           src={src}

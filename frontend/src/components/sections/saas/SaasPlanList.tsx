@@ -31,7 +31,7 @@ function PlanPrice({ plan, cycle }: { plan: SaasPlanSummary; cycle: Cycle }) {
   return (
     <div className="mt-3">
       <p className="text-ink">
-        <span className="text-3xl font-semibold tracking-tight">
+        <span className="font-display text-4xl font-semibold tracking-[-0.04em]">
           {money(plan.currency, view.price)}
         </span>{' '}
         <span className="text-sm text-body">{CYCLE_NAMES[cycle].per}</span>
@@ -42,7 +42,7 @@ function PlanPrice({ plan, cycle }: { plan: SaasPlanSummary; cycle: Cycle }) {
         </p>
       ) : null}
       {view.saving > 0 ? (
-        <p className="mt-2 inline-flex rounded-full bg-signal-500/15 px-2.5 py-0.5 text-xs font-semibold text-brand">
+        <p className="mt-3 inline-flex rounded-full bg-signal-500/15 px-2.5 py-0.5 text-xs font-semibold text-signal">
           Ahorras {money(plan.currency, view.saving)} {CYCLE_NAMES[cycle].per}
         </p>
       ) : null}
@@ -61,7 +61,7 @@ function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: strin
         <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
           {plan.highlights.map((item) => (
             <li key={item} className="flex items-start gap-2 text-sm text-body">
-              <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+              <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-signal" />
               {item}
             </li>
           ))}
@@ -79,7 +79,7 @@ function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: strin
           target="_blank"
           rel="noopener noreferrer"
           size="sm"
-          variant={plan.featured ? 'primary' : 'secondary'}
+          variant={plan.featured ? 'success' : 'secondary'}
           className="w-full justify-center"
         >
           <WhatsAppIcon aria-hidden="true" className="size-4" />
@@ -102,12 +102,14 @@ function PlanCard({
   return (
     <li
       className={cn(
-        'relative flex flex-col rounded-2xl border p-5',
-        plan.featured ? 'border-primary-400/70 bg-primary-500/5 shadow-glow-sm' : 'border-line',
+        'relative flex flex-col rounded-3xl border p-6',
+        plan.featured
+          ? 'border-transparent bg-carbon-900 theme-dark shadow-elevated'
+          : 'border-line bg-surface-1',
       )}
     >
       {plan.featured ? (
-        <span className="absolute -top-3 left-5 rounded-full bg-primary-500 px-2.5 py-0.5 text-[0.6875rem] font-medium text-on-primary">
+        <span className="absolute -top-3 left-6 rounded-full bg-lime-300 px-3 py-0.5 text-xs font-semibold text-carbon-950">
           Recomendado
         </span>
       ) : null}
@@ -134,7 +136,7 @@ export function SaasPlanList({ plans, solutionName }: SaasPlanListProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h4
           id={titleId}
-          className="font-mono text-xs font-medium tracking-[0.18em] text-muted uppercase"
+          className="text-[0.8125rem] font-medium tracking-[0.08em] text-muted uppercase"
         >
           Planes y precios
         </h4>

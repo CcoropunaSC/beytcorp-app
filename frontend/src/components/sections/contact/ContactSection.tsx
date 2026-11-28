@@ -1,5 +1,6 @@
 import { AuroraBackdrop } from '@/components/ui/aurora-backdrop/AuroraBackdrop';
 import { Container } from '@/components/ui/container/Container';
+import { Reveal } from '@/components/ui/reveal/Reveal';
 import { SectionHeading } from '@/components/ui/section-heading/SectionHeading';
 import type { ContactContent } from '@/types/content';
 import { ContactChannels, type ContactChannelsProps } from './ContactChannels';
@@ -13,26 +14,28 @@ export interface ContactSectionProps {
 const TITLE_ID = 'contact-title';
 
 /**
- * Contacto sin formulario: WhatsApp es el canal oficial y el correo, la alternativa. Los botones
- * «Cotiza tu proyecto» llevan aquí; los que tienen un mensaje propio abren WhatsApp directamente.
+ * Contacto sin formulario, en un panel cobalto: invitación a la izquierda y WhatsApp (con el
+ * correo debajo) a la derecha. Los CTA con mensaje propio abren WhatsApp directamente.
  */
 export function ContactSection({ id, content, channels }: ContactSectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={TITLE_ID}
-      className="relative isolate scroll-mt-20 overflow-hidden bg-canvas py-20 theme-dark lg:py-28"
+      className="scroll-mt-20 bg-canvas-alt pb-24 lg:pb-32"
     >
-      <AuroraBackdrop />
-      <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <SectionHeading
-          eyebrow={content.eyebrow}
-          title={content.title}
-          titleId={TITLE_ID}
-          description={content.description}
-          align="left"
-        />
-        <ContactChannels {...channels} />
+      <Container>
+        <Reveal className="relative isolate grid gap-12 overflow-hidden rounded-[2rem] surface-blue p-8 sm:p-12 lg:grid-cols-2 lg:items-end lg:gap-16 lg:p-16">
+          <AuroraBackdrop intensity="soft" className="opacity-40" />
+          <SectionHeading
+            eyebrow={content.eyebrow}
+            title={content.title}
+            titleId={TITLE_ID}
+            description={content.description}
+            align="left"
+          />
+          <ContactChannels {...channels} />
+        </Reveal>
       </Container>
     </section>
   );

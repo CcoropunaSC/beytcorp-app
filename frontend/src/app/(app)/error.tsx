@@ -7,7 +7,7 @@ export default function AppError({ error, reset }: { error: Error; reset: () => 
   return (
     <main
       id="contenido"
-      className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center gap-4 px-4 text-center theme-dark"
+      className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center gap-4 px-4 text-center"
     >
       <h1 className="text-2xl font-semibold text-ink">No se pudo completar la operación</h1>
       <p role="alert" className="text-sm text-body">
@@ -17,7 +17,7 @@ export default function AppError({ error, reset }: { error: Error; reset: () => 
         <button
           type="button"
           onClick={reset}
-          className="rounded-lg bg-primary-gradient px-4 py-2 text-sm text-on-primary focus-ring"
+          className="rounded-full bg-primary-gradient px-5 py-2 text-sm text-on-primary focus-ring"
         >
           Reintentar
         </button>

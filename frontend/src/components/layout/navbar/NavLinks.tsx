@@ -10,8 +10,8 @@ export interface NavLinksProps {
 }
 
 const activeClass = {
-  horizontal: 'bg-surface-3 text-ink',
-  vertical: 'bg-surface-2 text-ink',
+  horizontal: 'bg-ink/[0.06] text-ink',
+  vertical: 'bg-surface-1 text-ink',
 } as const;
 
 /** Lista de enlaces de ancla; resalta el de la sección activa con `aria-current`. */
@@ -35,8 +35,10 @@ export function NavLinks({
               onClick={onNavigate}
               aria-current={isActive ? 'location' : undefined}
               className={cn(
-                'block rounded-lg font-medium focus-ring transition-colors duration-200',
-                vertical ? 'px-4 py-3 font-display text-2xl tracking-tight' : 'px-3 py-1.5 text-sm',
+                'block rounded-full font-medium focus-ring transition-colors duration-200',
+                vertical
+                  ? 'rounded-2xl px-4 py-3 font-display text-3xl font-semibold tracking-[-0.03em]'
+                  : 'px-3.5 py-2 text-sm',
                 isActive ? activeClass[orientation] : 'text-body hover:text-ink',
               )}
             >

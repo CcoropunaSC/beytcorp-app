@@ -7,13 +7,13 @@ export interface HeroTitleProps {
   readonly className?: string;
 }
 
-/** `h1` de la página: tipografía grande y ajustada, con gradiente azul → verde en las palabras clave. */
+/** `h1` de la página: sans muy ajustada, con las palabras clave en el color de marca. */
 export function HeroTitle({ id, segments, className }: HeroTitleProps) {
   return (
     <h1
       id={id}
       className={cn(
-        'max-w-5xl text-4xl leading-[1.05] font-semibold tracking-tighter text-balance text-ink sm:text-6xl lg:text-7xl',
+        'text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-6xl lg:text-[5rem] xl:text-[5.5rem]',
         className,
       )}
     >

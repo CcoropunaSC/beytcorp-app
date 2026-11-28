@@ -22,8 +22,8 @@ export function NavLink({
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap focus-ring transition-colors',
-        active ? 'bg-surface-3 text-ink' : 'text-body hover:text-ink',
+        'flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap focus-ring transition-colors',
+        active ? 'bg-ink text-canvas' : 'text-body hover:bg-surface-2 hover:text-ink',
       )}
     >
       {children}

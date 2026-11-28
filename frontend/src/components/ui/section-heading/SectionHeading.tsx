@@ -14,7 +14,7 @@ export interface SectionHeadingProps extends Omit<ComponentProps<'div'>, 'title'
   readonly as?: 'h1' | 'h2';
 }
 
-/** Encabezado de sección: eyebrow monoespaciado con índice, `h2` y descripción. */
+/** Encabezado de sección: eyebrow con índice, `h2` grande y descripción. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -28,16 +28,19 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const centered = align === 'center';
   return (
-    <div className={cn('max-w-3xl', centered && 'mx-auto text-center', className)} {...props}>
+    <div
+      className={cn('max-w-3xl', centered && 'mx-auto text-center [&>p]:mx-auto', className)}
+      {...props}
+    >
       <Eyebrow text={eyebrow} index={index} centered={centered} />
       <Heading
         id={titleId}
-        className="mt-4 text-3xl font-semibold tracking-tight text-balance text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+        className="mt-5 text-[2.125rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-5xl lg:text-[3.5rem]"
       >
         {title}
       </Heading>
       {description ? (
-        <p className="mt-4 text-base leading-relaxed text-pretty text-body sm:text-lg">
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-body sm:text-lg">
           {description}
         </p>
       ) : null}
@@ -55,17 +58,17 @@ function Eyebrow({ text, index, centered }: EyebrowProps) {
   return (
     <p
       className={cn(
-        'inline-flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-brand uppercase',
+        'inline-flex items-center gap-2.5 text-[0.8125rem] font-medium tracking-[0.08em] text-muted uppercase',
         centered && 'justify-center',
       )}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+      {text}
       {index ? (
-        <span aria-hidden="true" className="text-muted">
-          {String(index).padStart(2, '0')}
+        <span aria-hidden="true" className="tracking-normal text-muted/70 tabular-nums">
+          ({String(index).padStart(2, '0')})
         </span>
       ) : null}
-      <span aria-hidden="true" className="h-px w-6 bg-current opacity-50" />
-      {text}
     </p>
   );
 }

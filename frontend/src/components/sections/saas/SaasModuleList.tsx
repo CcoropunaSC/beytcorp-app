@@ -15,7 +15,7 @@ export interface SaasModuleListProps {
 export function SaasModuleList({ title, modules, tone, columns = 2 }: SaasModuleListProps) {
   return (
     <div>
-      <h4 className="font-mono text-xs font-medium tracking-[0.18em] text-muted uppercase">
+      <h4 className="text-[0.8125rem] font-medium tracking-[0.08em] text-muted uppercase">
         {title}
       </h4>
       <ul className={cn('mt-5 grid gap-5 sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>

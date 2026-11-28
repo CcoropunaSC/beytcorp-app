@@ -13,7 +13,7 @@ export interface SaasSectionProps {
   readonly content: SaasContent;
   /** Contenido adicional bajo el carrusel, sin modificar la sección. */
   readonly children?: ReactNode;
-  /** Como página propia: tema oscuro, título `h1` y espacio para la barra fija. */
+  /** Como página propia: título `h1` y espacio para la barra fija. */
   readonly standalone?: boolean;
 }
 
@@ -26,20 +26,21 @@ export function SaasSection({ id, content, children, standalone = false }: SaasS
       id={id}
       aria-labelledby={TITLE_ID}
       className={cn(
-        'relative isolate overflow-hidden bg-canvas py-20 lg:py-28',
-        standalone && 'min-h-dvh pt-32 theme-dark lg:pt-40',
+        'relative isolate overflow-hidden bg-canvas py-24 lg:py-32',
+        standalone && 'min-h-dvh pt-36 lg:pt-44',
       )}
     >
-      <AuroraBackdrop intensity={standalone ? 'soft' : 'light'} />
+      <AuroraBackdrop intensity={standalone ? 'strong' : 'light'} />
       <Container>
         <SectionHeading
+          align="left"
           as={standalone ? 'h1' : 'h2'}
           eyebrow={content.eyebrow}
           title={content.title}
           titleId={TITLE_ID}
           description={content.description}
         />
-        <Reveal className="mt-12">
+        <Reveal className="mt-14">
           <SaasShowcase content={content}>{children}</SaasShowcase>
         </Reveal>
       </Container>
@@ -53,7 +54,7 @@ type SaasShowcaseProps = Pick<SaasSectionProps, 'content' | 'children'>;
 function SaasShowcase({ content, children }: SaasShowcaseProps) {
   return (
     <div className="flex flex-col gap-8">
-      <ul className="grid gap-6 lg:grid-cols-2">
+      <ul className="grid gap-5 lg:grid-cols-2">
         {content.solutions.map((solution) => (
           <li key={solution.id}>
             <SaasSolutionCard

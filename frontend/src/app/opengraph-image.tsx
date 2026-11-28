@@ -24,7 +24,8 @@ const styles = {
     padding: 72,
     color: C.white,
     backgroundColor: C.carbon900,
-    backgroundImage: `radial-gradient(ellipse 60% 70% at 50% -10%, ${C.primary500}77, transparent 70%), linear-gradient(180deg, ${C.carbon900}, ${C.carbon950})`,
+    backgroundImage: `radial-gradient(circle at 1px 1px, ${C.carbon800} 1.5px, transparent 0)`,
+    backgroundSize: '28px 28px',
   },
   brand: { display: 'flex', alignItems: 'center', gap: 24, fontSize: 48, fontWeight: 700 },
   body: { display: 'flex', flexDirection: 'column', gap: 24 },
@@ -34,7 +35,7 @@ const styles = {
     height: 6,
     width: 360,
     borderRadius: 999,
-    backgroundImage: `linear-gradient(90deg, ${C.primary500}, ${C.accentSky})`,
+    backgroundImage: `linear-gradient(90deg, ${C.primary500} 0 60%, ${C.accentSky} 60% 100%)`,
   },
 } satisfies Record<string, CSSProperties>;
 

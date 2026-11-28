@@ -28,12 +28,12 @@ function CycleOption({
       onClick={onSelect}
       className={cn(
         'rounded-full px-3.5 py-1.5 text-sm focus-ring transition-colors',
-        selected ? 'bg-primary-gradient text-on-primary' : 'text-body hover:text-ink',
+        selected ? 'bg-ink text-canvas' : 'text-body hover:text-ink',
       )}
     >
       {CYCLE_NAMES[cycle].label}
       {saving > 0 ? (
-        <span className={cn('ml-1.5 text-xs', selected ? 'opacity-90' : 'text-brand')}>
+        <span className={cn('ml-1.5 text-xs', selected ? 'opacity-80' : 'text-signal')}>
           −{saving} %
         </span>
       ) : null}
@@ -57,7 +57,7 @@ export function CycleToggle({
     <div
       role="radiogroup"
       aria-label="Ciclo de pago"
-      className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface-2/60 p-1"
+      className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface-1 p-1"
     >
       {cycles.map((c) => (
         <CycleOption

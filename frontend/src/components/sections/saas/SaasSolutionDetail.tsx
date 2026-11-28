@@ -58,15 +58,15 @@ function SolutionInfo({
       <ul className="flex flex-wrap gap-2" aria-label="Tags">
         {sector.tags.map((tag) => (
           <li key={tag}>
-            <Badge appearance="solid" tone={sector.tone} size="lg" dot>
+            <Badge appearance="solid" tone={sector.tone} dot>
               {tag}
             </Badge>
           </li>
         ))}
       </ul>
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{name}</h1>
-        <p className="mt-2 text-base leading-relaxed text-body">{description}</p>
+        <h1 className="text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-5xl">{name}</h1>
+        <p className="mt-3 text-base leading-relaxed text-body sm:text-lg">{description}</p>
       </div>
       {actions}
     </div>
@@ -86,7 +86,7 @@ export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolu
           {screenshots.length > 0 ? (
             <ScreenshotViewer screenshots={screenshots} />
           ) : (
-            <div className="flex aspect-[16/10] items-center justify-center rounded-xl border border-dashed border-line bg-surface-2 p-8 text-center">
+            <div className="flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-2 p-8 text-center">
               <p className="text-sm text-body">Pronto verás aquí capturas de {name}.</p>
             </div>
           )}

@@ -38,8 +38,8 @@ function MenuActions({ featured, onClose }: Pick<MobileMenuProps, 'featured' | '
         as="a"
         href={featured.href}
         size="lg"
-        variant="secondary"
-        className="w-full border-primary-400/50 bg-primary-500/10 text-brand"
+        variant="contrast"
+        className="w-full"
         onClick={onClose}
       >
         {featured.label}
@@ -48,7 +48,7 @@ function MenuActions({ featured, onClose }: Pick<MobileMenuProps, 'featured' | '
         as="a"
         href={ROUTES.portal}
         size="lg"
-        variant="ghost"
+        variant="secondary"
         className="w-full"
         onClick={onClose}
       >
@@ -71,7 +71,7 @@ export function MobileMenu({ id, isOpen, items, activeId, featured, onClose }: M
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="fixed inset-x-0 top-0 bottom-0 z-40 overflow-y-auto border-t border-line bg-canvas px-6 py-8 pt-24 theme-dark lg:hidden"
+          className="fixed inset-x-0 top-0 bottom-0 z-40 overflow-y-auto bg-canvas px-6 py-8 pt-28 lg:hidden"
         >
           <nav aria-label="Menú móvil">
             <NavLinks

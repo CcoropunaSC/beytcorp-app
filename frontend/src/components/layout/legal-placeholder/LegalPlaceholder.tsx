@@ -23,13 +23,19 @@ export function LegalPlaceholder({
   return (
     <section
       aria-labelledby="page-title"
-      className="relative isolate overflow-hidden bg-canvas pt-32 pb-20 theme-dark lg:pt-40"
+      className="relative isolate overflow-hidden bg-canvas pt-32 pb-24 lg:pt-40"
     >
       <AuroraBackdrop intensity="strong" />
       <Container className="max-w-3xl">
-        <Card className="bg-surface-1/80 p-6 backdrop-blur-md sm:p-10">
-          <p className="font-mono text-xs tracking-[0.18em] text-brand uppercase">{eyebrow}</p>
-          <h1 id="page-title" className="mt-3 text-3xl font-semibold tracking-tighter sm:text-4xl">
+        <Card className="p-6 sm:p-12">
+          <p className="inline-flex items-center gap-2.5 text-[0.8125rem] font-medium tracking-[0.08em] text-muted uppercase">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+            {eyebrow}
+          </p>
+          <h1
+            id="page-title"
+            className="mt-4 text-4xl leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl"
+          >
             {title}
           </h1>
           <div className="mt-6 flex flex-col gap-4 leading-relaxed text-body">{children}</div>
