@@ -1,0 +1,46 @@
+# =============================================================================
+# Beytcorp (monorepo): reglas comunes. Cada aplicación tiene además su propio
+# .gitignore (backend/.gitignore y frontend/.gitignore).
+# =============================================================================
+
+# ----- Variables de entorno: nunca se versionan (solo los .env.example) -----
+.env
+.env.*
+!.env.example
+
+# ----- Sistema operativo -----
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# ----- Editores / IDE -----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# ----- Logs y temporales -----
+*.log
+logs/
+tmp/
+*.tmp
+*.bak
+*.orig
+
+# ----- Claude Code: se versionan los documentos del proyecto (.claude/docs,
+# .claude/db); el estado local de cada desarrollador, no -----
+.claude/settings.local.json
+.claude/**/*.local.json
+.claude/scheduled_tasks.lock
+.claude/backups/
+.claude/cache/
+.claude/.session/
+
+# ----- Datos locales -----
+*.sqlite
+*.sqlite3
+uploads/

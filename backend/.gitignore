@@ -1,0 +1,31 @@
+# Backend (Python 3.12 · FastAPI · Poetry)
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Bytecode y caches de herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Cobertura
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Contrato OpenAPI exportado a mano (el que se versiona está en frontend/openapi.json)
+/openapi.json
+
+# Estado local de Celery beat (se genera al correr el worker)
+celerybeat-schedule*
+celerybeat.pid
+
+# Imágenes del catálogo subidas en desarrollo (IMAGE_STORAGE=local)
+/media/

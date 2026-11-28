@@ -1,0 +1,214 @@
+"""Configuración de la aplicación leída de variables de entorno (y de backend/.env).
+
+Un valor obligatorio faltante o inválido impide iniciar el servicio.
+"""
+
+import base64
+import binascii
+from functools import lru_cache
+from ipaddress import ip_network
+from pathlib import Path
+from typing import Annotated, Literal, Self
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+REPO_DIR = BACKEND_DIR.parent
+
+_SETTINGS_CONFIG = SettingsConfigDict(
+    env_file=BACKEND_DIR / ".env",
+    env_file_encoding="utf-8",
+    case_sensitive=True,
+    extra="ignore",
+    # Un valor inválido no se repite en el error de arranque: puede ser una clave o contraseña.
+    hide_input_in_errors=True,
+)
+
+Environment = Literal["development", "test", "staging", "production"]
+
+
+class Settings(BaseSettings):
+    model_config = _SETTINGS_CONFIG
+
+    # Aplicación
+    APP_NAME: str = "Beytcorp Central API"
+    APP_VERSION: str = "0.1.0"
+    ENVIRONMENT: Environment = "production"
+    APP_TIMEZONE: str = "America/Lima"
+    LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    LOG_JSON: bool = True
+
+    # Base de datos. Rol del portal y de lo público: sin BYPASSRLS (RLS por cliente).
+    DATABASE_URL: SecretStr
+    DB_POOL_SIZE: int = Field(default=5, ge=1)
+    DB_MAX_OVERFLOW: int = Field(default=10, ge=0)
+    DB_POOL_PRE_PING: bool = True
+    DB_ECHO: bool = False
+    # Rol del staff, la integración y los procesos: BYPASSRLS; cada cambio se audita.
+    STAFF_DATABASE_URL: SecretStr
+
+    # Tokens de acceso (15 minutos) y sesiones con refresco rotativo.
+    JWT_SECRET_KEY: SecretStr = Field(min_length=32)
+    JWT_ALGORITHM: Literal["HS256", "HS384", "HS512"] = "HS256"
+    JWT_ISSUER: str = "beytcorp-central"
+    JWT_AUDIENCE: str = "beytcorp-web"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1, le=60)
+    JWT_LEEWAY_SECONDS: int = Field(default=30, ge=0, le=120)
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=7, ge=1, le=30)
+    SESSION_MAX_DAYS: int = Field(default=30, ge=1, le=90)
+
+    # Bloqueo temporal tras intentos fallidos (por cuenta e IP).
+    LOGIN_LOCKOUT_WINDOW_MINUTES: int = Field(default=15, ge=1)
+    LOGIN_MAX_FAILURES_PER_EMAIL: int = Field(default=5, ge=1)
+    LOGIN_MAX_FAILURES_PER_IP: int = Field(default=50, ge=1)
+
+    # Idempotency-Key: vigencia de una clave y espera máxima si otra petición sigue en curso.
+    IDEMPOTENCY_KEY_TTL_HOURS: int = Field(default=24, ge=1, le=168)
+    IDEMPOTENCY_WAIT_SECONDS: int = Field(default=5, ge=1, le=30)
+
+    # CORS: vacío por defecto. El navegador llama a la API a través del BFF de Next.js.
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = []
+    # Proxies de confianza (IPs o redes CIDR): solo a ellos se les cree X-Forwarded-For.
+    TRUSTED_PROXIES: Annotated[list[str], NoDecode] = []
+
+    # Colas: proceso diario de vigencias (Celery beat).
+    REDIS_URL: str = "redis://localhost:6379/0"
+
+    # Cifrado AES-256-GCM de secretos (app/core/crypto.py). Hoy ningún dato lo usa; se conserva
+    # para una futura pasarela de pagos. 32 bytes en base64; rotación con versiones anteriores.
+    CREDENTIALS_ENCRYPTION_KEY: SecretStr
+    CREDENTIALS_ENCRYPTION_KEY_VERSION: int = Field(default=1, ge=1, le=32767)
+    CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS: SecretStr = SecretStr("")
+
+    # Período de gracia tras el vencimiento de un periodo pagado (política §4.3): días fijos con
+    # acceso; no amplía el periodo y la renovación cuenta desde el vencimiento original.
+    GRACE_DAYS: int = Field(default=3, ge=0, le=30)
+    # BC-23: días (calendario, Lima) tras registrar un periodo en los que aún se puede anular.
+    VOID_WINDOW_DAYS: int = Field(default=3, ge=0, le=30)
+
+    # Imágenes del catálogo (capturas de cada SaaS en la landing).
+    # local: un directorio que la API sirve en /media (solo fuera de producción).
+    # r2: bucket público de Cloudflare R2 servido por su dominio (CDN).
+    IMAGE_STORAGE: Literal["local", "r2"] = "local"
+    IMAGE_STORAGE_DIR: str = "/tmp/beytcorp-media"  # noqa: S108 - solo desarrollo y pruebas
+    IMAGES_PUBLIC_URL: str = "http://localhost:8001/media"
+    R2_ACCOUNT_ID: str = ""
+    R2_IMAGES_BUCKET: str = ""
+    R2_ACCESS_KEY_ID: str = ""
+    R2_SECRET_ACCESS_KEY: SecretStr = SecretStr("")
+    IMAGE_MAX_UPLOAD_BYTES: int = Field(default=8_388_608, ge=1024, le=20_971_520)
+    IMAGE_MAX_PIXELS: int = Field(default=40_000_000, ge=1_000_000, le=200_000_000)
+    IMAGE_MAX_SIDE_PX: int = Field(default=2400, ge=400, le=4000)
+    IMAGE_JPEG_QUALITY: int = Field(default=85, ge=60, le=95)
+
+    @field_validator("CORS_ORIGINS", "TRUSTED_PROXIES", mode="before")
+    @classmethod
+    def _split_list(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("TRUSTED_PROXIES")
+    @classmethod
+    def _validate_proxies(cls, value: list[str]) -> list[str]:
+        for proxy in value:
+            try:
+                ip_network(proxy)
+            except ValueError as exc:
+                raise ValueError(
+                    f"TRUSTED_PROXIES: '{proxy}' no es una IP ni una red CIDR"
+                ) from exc
+        return value
+
+    @field_validator("CREDENTIALS_ENCRYPTION_KEY")
+    @classmethod
+    def _validate_encryption_key(cls, value: SecretStr) -> SecretStr:
+        decode_key(value.get_secret_value(), "CREDENTIALS_ENCRYPTION_KEY")
+        return value
+
+    @field_validator("CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS")
+    @classmethod
+    def _validate_previous_keys(cls, value: SecretStr) -> SecretStr:
+        parse_previous_keys(value.get_secret_value())
+        return value
+
+    @model_validator(mode="after")
+    def _validate_key_ring(self) -> Self:
+        self.encryption_keys()  # versión vigente repetida en las anteriores → no arranca
+        return self
+
+    @model_validator(mode="after")
+    def _validate_image_storage(self) -> Self:
+        if self.IMAGE_STORAGE == "r2":
+            required = (
+                self.R2_ACCOUNT_ID,
+                self.R2_IMAGES_BUCKET,
+                self.R2_ACCESS_KEY_ID,
+                self.R2_SECRET_ACCESS_KEY.get_secret_value(),
+            )
+            if not all(required):
+                raise ValueError(
+                    "IMAGE_STORAGE=r2 exige R2_ACCOUNT_ID, R2_IMAGES_BUCKET, R2_ACCESS_KEY_ID "
+                    "y R2_SECRET_ACCESS_KEY"
+                )
+        elif self.is_production:
+            raise ValueError("En producción las imágenes se guardan en R2 (IMAGE_STORAGE=r2)")
+        if self.is_production and not self.IMAGES_PUBLIC_URL.startswith("https://"):
+            raise ValueError("IMAGES_PUBLIC_URL debe ser https:// en producción")
+        return self
+
+    def encryption_keys(self) -> dict[int, bytes]:
+        """Claves de cifrado por versión: las anteriores (solo descifran) y la vigente."""
+        keys = parse_previous_keys(self.CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS.get_secret_value())
+        if self.CREDENTIALS_ENCRYPTION_KEY_VERSION in keys:
+            raise ValueError("CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS repite la versión vigente")
+        current = self.CREDENTIALS_ENCRYPTION_KEY.get_secret_value()
+        keys[self.CREDENTIALS_ENCRYPTION_KEY_VERSION] = decode_key(current, "vigente")
+        return keys
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT == "production"
+
+
+def decode_key(encoded: str, label: str) -> bytes:
+    """Clave AES-256 en base64. El mensaje de error nunca incluye el valor."""
+    try:
+        key = base64.b64decode(encoded.strip(), validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"Clave de cifrado {label}: no es base64 válido") from exc
+    if len(key) != 32:
+        raise ValueError(f"Clave de cifrado {label}: debe tener 32 bytes")
+    return key
+
+
+def parse_previous_keys(raw: str) -> dict[int, bytes]:
+    """`"1:base64,2:base64"` → {1: clave, 2: clave}. Vacío: sin claves anteriores."""
+    keys: dict[int, bytes] = {}
+    for item in (part.strip() for part in raw.split(",")):
+        if not item:
+            continue
+        version, sep, encoded = item.partition(":")
+        if not sep or not version.strip().isdigit() or int(version) < 1:
+            raise ValueError("CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS: use versión:clave")
+        if int(version) in keys:
+            raise ValueError("CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS: versión repetida")
+        keys[int(version)] = decode_key(encoded, f"versión {int(version)}")
+    return keys
+
+
+class MigrationSettings(BaseSettings):
+    """Solo lo que necesita Alembic, para migrar sin configurar secretos de la API."""
+
+    model_config = _SETTINGS_CONFIG
+
+    MIGRATIONS_DATABASE_URL: SecretStr
+    APP_DB_ROLE: str = Field(default="beytcorp_app", pattern=r"^[a-z_][a-z0-9_]*$")
+    STAFF_DB_ROLE: str = Field(default="beytcorp_staff", pattern=r"^[a-z_][a-z0-9_]*$")
+    BASELINE_SCHEMA_PATH: Path = REPO_DIR / ".claude" / "db" / "schema.sql"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

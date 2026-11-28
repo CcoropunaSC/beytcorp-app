@@ -1,0 +1,31 @@
+# Frontend (Next.js · TypeScript · npm)
+
+# Dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# Build y caches de Next.js
+/.next/
+/out/
+/build
+.turbo/
+.vercel
+
+# Pruebas
+/coverage
+
+# TypeScript (generados)
+*.tsbuildinfo
+next-env.d.ts
+
+# Entorno y secretos
+.env*
+!.env.example
+*.pem
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

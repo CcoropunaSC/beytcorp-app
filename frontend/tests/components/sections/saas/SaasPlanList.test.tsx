@@ -1,0 +1,126 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { SaasPlanList } from '@/components/sections/saas/SaasPlanList';
+import { SaasSolutionCard } from '@/components/sections/saas/SaasSolutionCard';
+import { SaasSolutionDetail } from '@/components/sections/saas/SaasSolutionDetail';
+import { bestSaving, offeredCycles, planInCycle } from '@/features/catalog/plan-compare';
+import type { SaasPlanSummary, SaasSolution } from '@/types/content';
+
+function plan(
+  code: string,
+  monthly: string,
+  annual?: string,
+  extra: Partial<SaasPlanSummary> = {},
+) {
+  const prices: SaasPlanSummary['prices'] = [
+    { cycle: 'monthly', price: monthly, monthlyEquivalent: monthly },
+    ...(annual
+      ? [
+          {
+            cycle: 'annual' as const,
+            price: annual,
+            monthlyEquivalent: (Number(annual) / 12).toFixed(2),
+          },
+        ]
+      : []),
+  ];
+  return {
+    code,
+    name: code.toUpperCase(),
+    currency: 'PEN',
+    monthlyFrom: monthly,
+    prices,
+    trialDays: 0,
+    featured: false,
+    highlights: [`Beneficio ${code}`],
+    ...extra,
+  } satisfies SaasPlanSummary;
+}
+
+const PLANS = [
+  plan('basico', '79', '790', { trialDays: 14 }),
+  plan('pro', '149', '1490', { featured: true }),
+  plan('empresa', '299'),
+];
+
+describe('comparador de planes', () => {
+  it('ciclos vendidos, precio por ciclo y ahorro frente al mensual', () => {
+    expect(offeredCycles(PLANS)).toEqual(['monthly', 'annual']);
+    expect(planInCycle(PLANS[1]!, 'annual')).toEqual({
+      price: 1490,
+      monthlyEquivalent: 124.17,
+      saving: 298,
+      savingPct: 17,
+    });
+    expect(planInCycle(PLANS[2]!, 'annual')).toBeNull();
+    expect(bestSaving(PLANS, 'annual')).toBe(17);
+  });
+
+  it('cambia todos los planes al mismo ciclo y lleva al formulario', () => {
+    render(<SaasPlanList plans={PLANS} ctaHref="/#contacto" solutionName="Ferrexie" />);
+    expect(screen.getAllByText('al mes')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('radio', { name: /Anual/ }));
+    expect(screen.getByRole('radio', { name: /Anual/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getAllByText('al año')).toHaveLength(2);
+    expect(screen.getByText('No se ofrece en este ciclo.')).toBeInTheDocument();
+    const pro = screen.getByText('PRO').closest('li')!;
+    expect(within(pro).getByText('Recomendado')).toBeInTheDocument();
+    expect(within(pro).getByText(/Ahorras S\/\s?298\.00 al año/)).toBeInTheDocument();
+    expect(screen.getByText('14 días de prueba gratis')).toBeInTheDocument();
+    const href = screen.getAllByRole('link', { name: 'Lo quiero' })[1]!.getAttribute('href')!;
+    expect(href.startsWith('/?interes=') && href.endsWith('#contacto')).toBe(true);
+    expect(new URLSearchParams(href.slice(2, href.indexOf('#'))).get('interes')).toBe(
+      'Hola, me interesa el plan PRO de Ferrexie con pago anual. ¿Me ayudan a contratarlo?',
+    );
+  });
+
+  it('una solución sin planes publicados invita a cotizar', () => {
+    const solution: SaasSolution = {
+      id: 'x',
+      name: 'Beyt Salud',
+      description: 'Clínicas',
+      sector: { tags: ['Salud'], tone: 'primary' },
+      screenshots: [],
+      modules: [],
+      plans: [],
+      showPlans: false,
+    };
+    render(<SaasSolutionDetail solution={solution} modulesTitle="Módulos" ctaHref="/#contacto" />);
+    expect(screen.queryByText('Planes y precios')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Cotiza esta solución/ })).toHaveAttribute(
+      'href',
+      '/#contacto',
+    );
+  });
+
+  it('la tarjeta de /saas muestra hasta 4 módulos y lleva al detalle completo', () => {
+    const modules = ['Ventas', 'Caja', 'Inventario', 'Compras', 'Reportes', 'SUNAT'].map(
+      (title) => ({
+        title,
+        description: `${title} en línea.`,
+        icon: (() => null) as never,
+      }),
+    );
+    const solution: SaasSolution = {
+      id: 'ferrexie',
+      name: 'Beyt POS',
+      description: 'Comercios',
+      sector: { tags: ['Retail'], tone: 'primary' },
+      screenshots: [{ src: '/a.webp', alt: 'Captura' }],
+      modules,
+      plans: [PLANS[0]!],
+      showPlans: true,
+    };
+    render(<SaasSolutionCard solution={solution} modulesTitle="Módulos" href="/saas/ferrexie" />);
+    expect(screen.getByRole('heading', { name: 'Beyt POS' })).toBeInTheDocument();
+    expect(screen.getByText('Compras')).toBeInTheDocument();
+    expect(screen.queryByText('Reportes')).not.toBeInTheDocument();
+    expect(screen.getByText('+2 módulos más, capturas y planes')).toBeInTheDocument();
+    expect(screen.queryByText('Planes y precios')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver detalle de Beyt POS' })).toHaveAttribute(
+      'href',
+      '/saas/ferrexie',
+    );
+  });
+});

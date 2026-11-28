@@ -1,0 +1,32 @@
+# Servicios de desarrollo: PostgreSQL 16 y Redis. La API corre en local con Poetry.
+# Nombre propio: sin él, compose usa el del directorio ("backend") y choca con ferrexie.
+name: beytcorp-central
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: beytcorp
+      POSTGRES_USER: beytcorp_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beytcorp_owner}
+      APP_DB_ROLE: beytcorp_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-beytcorp_app}
+      STAFF_DB_ROLE: beytcorp_staff
+      STAFF_DB_PASSWORD: ${STAFF_DB_PASSWORD:-beytcorp_staff}
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beytcorp_owner -d beytcorp"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+
+volumes:
+  db-data:

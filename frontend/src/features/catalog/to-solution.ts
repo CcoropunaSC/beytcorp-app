@@ -1,0 +1,61 @@
+import type { PublicPlan, PublicProduct } from '@/lib/central/types';
+import { ACCENT_TONES, type AccentTone } from '@/types/tone';
+import type { SaasPlanSummary, SaasSolution } from '@/types/content';
+import { iconByName } from './icons';
+
+/** Funciones puras: catálogo público de la central → contenido de la landing. */
+
+function tone(accent: string): AccentTone {
+  return (ACCENT_TONES as readonly string[]).includes(accent) ? (accent as AccentTone) : 'primary';
+}
+
+/** Beneficios del plan: una línea de su descripción por beneficio (las vacías se omiten). */
+export function planHighlights(description: string | null): string[] {
+  return (description ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+export function toPlanSummary(plan: PublicPlan): SaasPlanSummary {
+  const monthly = plan.prices
+    .map((price) => Number(price.monthly_equivalent))
+    .reduce((min, value) => Math.min(min, value), Number.POSITIVE_INFINITY);
+  return {
+    code: plan.code,
+    name: plan.name,
+    currency: plan.currency,
+    monthlyFrom: Number.isFinite(monthly) ? monthly.toFixed(2) : '0.00',
+    prices: plan.prices.map((p) => ({
+      cycle: p.billing_cycle,
+      price: p.price,
+      monthlyEquivalent: p.monthly_equivalent,
+    })),
+    trialDays: plan.trial_days,
+    featured: plan.is_featured,
+    highlights: planHighlights(plan.description),
+  };
+}
+
+export function toSolution(product: PublicProduct): SaasSolution {
+  return {
+    id: product.code,
+    name: product.name,
+    description: product.description ?? product.tagline ?? '',
+    // `?.`: tolera una respuesta en caché anterior a los tags (despliegue o revalidación).
+    sector: { tags: product.tags?.length ? product.tags : ['SaaS'], tone: tone(product.accent) },
+    screenshots: product.screenshots.map((shot) => ({
+      src: shot.image_url,
+      alt: shot.alt,
+      ...(shot.caption ? { caption: shot.caption } : {}),
+    })),
+    modules: product.highlights.map((item) => ({
+      title: item.title,
+      description: item.description,
+      icon: iconByName(item.icon),
+    })),
+    plans: product.plans.map(toPlanSummary),
+    // `?? true`: tolera una respuesta anterior al campo (despliegue o caché).
+    showPlans: product.show_plans ?? true,
+  };
+}
