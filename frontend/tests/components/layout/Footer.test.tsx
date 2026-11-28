@@ -5,7 +5,7 @@ import { Footer, type FooterProps } from '@/components/layout/footer/Footer';
 const props: FooterProps = {
   logo: { src: '/brand/logo-light.png', alt: 'Beytcorp', width: 180, height: 48 },
   description: 'Descripción',
-  legalName: 'Beytcorp Solutions SAC',
+  legalName: 'Beytcorp',
   navItems: [{ label: 'Servicios', href: '/#servicios', sectionId: 'servicios' }],
   contact: {
     email: 'contacto@ejemplo.com',
@@ -22,7 +22,7 @@ describe('Footer', () => {
   it('muestra el copyright con el año y la razón social', () => {
     render(<Footer {...props} />);
     expect(
-      screen.getByText('© 2026 Beytcorp Solutions SAC. Todos los derechos reservados.'),
+      screen.getByText('© 2026 Beytcorp. Todos los derechos reservados.'),
     ).toBeInTheDocument();
   });
 

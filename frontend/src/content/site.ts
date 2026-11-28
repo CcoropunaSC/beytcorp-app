@@ -3,7 +3,8 @@ import type { SiteConfig } from '@/types/content';
 
 export const site: SiteConfig = {
   name: 'Beytcorp',
-  legalName: 'Beytcorp Solutions SAC',
+  // Nombre comercial hasta que la razón social sea oficial.
+  legalName: 'Beytcorp',
   url: SITE_URL,
   title: 'Beytcorp | Software a medida y soluciones SaaS',
   description:

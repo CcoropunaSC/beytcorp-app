@@ -6,7 +6,7 @@
 
 ## 1. Objetivo y alcance
 
-Construir la landing page de **Beytcorp Solutions SAC**, una consultora de software de reciente creación. La página debe:
+Construir la landing page de **Beytcorp**, una consultora de software de reciente creación. La página debe:
 
 - Presentar los servicios: desarrollo de software a medida, análisis de datos, tableros en Power BI, automatización de flujos y un producto propio en modalidad SaaS.
 - Dar a conocer el producto SaaS con capturas y descripción de funcionalidades.
@@ -274,7 +274,7 @@ Orden de aparición en la página:
 ### 7.0 Identidad de marca
 
 - Nombre comercial: **Beytcorp**.
-- Razón social: **Beytcorp Solutions SAC**.
+- Razón social: aún no es oficial; mientras tanto se usa el nombre comercial **Beytcorp** en todo el sitio (`site.legalName`).
 - Dominio: **beytcorp.com** (verificar disponibilidad antes del despliegue). Se usa como URL canónica y en Open Graph.
 - Logotipos provisionales en `public/brand/`: `logo-light.png` (fondos oscuros), `logo-dark.png` (fondos claros, reservado) e `icon.png` (favicon y `apple-icon`). Son imágenes de ejemplo que se reemplazarán por los logotipos oficiales **sin cambiar nombres de archivo ni dimensiones**. Usar `next/image` con `width` y `height` fijos.
 - Textos de marca, enlaces y datos de contacto viven en `src/content/site.ts`.
@@ -381,7 +381,7 @@ export interface SaasScreenshot {
 - Contacto desde las variables de entorno de 7.8.
 - Redes sociales con iconos de Heroicons si no existe logotipo oficial. Si se añaden logotipos oficiales, deben ser SVG propios, sin librerías externas.
 - Enlaces legales a `/privacidad` y `/terminos` (placeholders).
-- Copyright dinámico: "© {año} Beytcorp Solutions SAC. Todos los derechos reservados."
+- Copyright dinámico: "© {año} Beytcorp. Todos los derechos reservados."
 
 ---
 
@@ -606,7 +606,7 @@ La implementación se considera completa cuando:
 
 | #   | Tema                           | Decisión                                                                                    | Estado               |
 | --- | ------------------------------ | ------------------------------------------------------------------------------------------- | -------------------- |
-| 1   | Nombre, razón social y dominio | Beytcorp / Beytcorp Solutions SAC / beytcorp.com (verificar disponibilidad)                 | Confirmado           |
+| 1   | Nombre, razón social y dominio | Beytcorp (razón social pendiente) / beytcorp.com (verificar disponibilidad)                 | Confirmado           |
 | 2   | Logotipos                      | PNG provisionales en `public/brand/`, a reemplazar por los oficiales con los mismos nombres | Confirmado           |
 | 3   | Número de WhatsApp y correo    | Valores de ejemplo en variables de entorno, a reemplazar por los oficiales                  | Confirmado (ejemplo) |
 | 4   | Capturas del SaaS              | Placeholders en `public/images/saas/`, a reemplazar por las reales                          | Confirmado (ejemplo) |

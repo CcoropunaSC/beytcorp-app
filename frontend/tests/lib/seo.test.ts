@@ -14,7 +14,7 @@ describe('seo', () => {
     expect(data).toMatchObject({
       '@type': 'Organization',
       name: 'Beytcorp',
-      legalName: 'Beytcorp Solutions SAC',
+      legalName: 'Beytcorp',
       logo: 'https://beytcorp.com/brand/logo-light.png',
     });
   });

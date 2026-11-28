@@ -12,7 +12,7 @@ const PRIVACY: readonly PolicySection[] = [
     id: 'responsable',
     title: '1. Responsable del tratamiento',
     paragraphs: [
-      `${site.legalName} («Beytcorp») es responsable de los datos personales que recopila a través de este sitio, de su portal de clientes y de sus soluciones SaaS. Puedes escribirnos a {email}.`,
+      `${site.legalName} es responsable de los datos personales que recopila a través de este sitio, de su portal de clientes y de sus soluciones SaaS. Puedes escribirnos a {email}.`,
     ],
   },
   {
@@ -88,7 +88,7 @@ const TERMS: readonly PolicySection[] = [
     id: 'aceptacion',
     title: '1. Aceptación',
     paragraphs: [
-      `Estos términos regulan el uso del sitio, del portal de clientes y de las soluciones de ${site.legalName} («Beytcorp»). Al usarlos o al contratar un servicio, los aceptas.`,
+      `Estos términos regulan el uso del sitio, del portal de clientes y de las soluciones de ${site.legalName}. Al usarlos o al contratar un servicio, los aceptas.`,
     ],
   },
   {

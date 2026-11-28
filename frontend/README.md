@@ -1,6 +1,6 @@
 # Beytcorp · Landing page
 
-Landing page de **Beytcorp Solutions SAC**: software a medida, análisis de datos, tableros en
+Landing page de **Beytcorp**: software a medida, análisis de datos, tableros en
 Power BI, automatización de flujos y una plataforma SaaS propia. La especificación completa está en
 [`CONTRATO_LANDING.md`](./CONTRATO_LANDING.md).
 
