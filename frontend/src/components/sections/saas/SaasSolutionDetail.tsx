@@ -1,7 +1,9 @@
-import ArrowRightIcon from '@heroicons/react/24/outline/ArrowRightIcon';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge/Badge';
 import { Button } from '@/components/ui/button/Button';
+import { WhatsAppIcon } from '@/components/ui/whatsapp/WhatsAppIcon';
+import { quoteMessage } from '@/features/catalog/plan-compare';
+import { whatsappLink } from '@/lib/contact';
 import type { SaasSolution } from '@/types/content';
 import { SaasModuleList } from './SaasModuleList';
 import { SaasPlanList } from './SaasPlanList';
@@ -10,14 +12,12 @@ import { ScreenshotViewer } from './ScreenshotViewer';
 export interface SaasSolutionDetailProps {
   readonly solution: SaasSolution;
   readonly modulesTitle: string;
-  /** A dónde llevan «Lo quiero» y «Cotiza esta solución» (formulario de contacto). */
-  readonly ctaHref: string;
   /** Acciones junto al título (p. ej. compartir). */
   readonly actions?: ReactNode;
 }
 
-/** La solución no publica precios: invita a cotizar. */
-function QuoteInvite({ name, ctaHref }: { name: string; ctaHref: string }) {
+/** La solución no publica precios: invita a cotizar por WhatsApp. */
+function QuoteInvite({ name }: { name: string }) {
   return (
     <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line p-5 sm:flex-row sm:items-center">
       <div>
@@ -26,22 +26,25 @@ function QuoteInvite({ name, ctaHref }: { name: string; ctaHref: string }) {
           Cuéntanos qué necesitas y te enviamos una propuesta de {name}.
         </p>
       </div>
-      <Button as="a" href={ctaHref} size="sm">
+      <Button
+        as="a"
+        href={whatsappLink(quoteMessage(name))}
+        target="_blank"
+        rel="noopener noreferrer"
+        size="sm"
+      >
+        <WhatsAppIcon aria-hidden="true" className="size-4" />
         Cotiza esta solución
-        <ArrowRightIcon aria-hidden="true" className="size-4" />
       </Button>
     </div>
   );
 }
 
 /** Planes debajo de la solución, a todo el ancho para compararlos (u oferta a medida). */
-function SolutionPlans({
-  solution,
-  ctaHref,
-}: Pick<SaasSolutionDetailProps, 'solution' | 'ctaHref'>) {
-  if (solution.showPlans === false) return <QuoteInvite name={solution.name} ctaHref={ctaHref} />;
+function SolutionPlans({ solution }: Pick<SaasSolutionDetailProps, 'solution'>) {
+  if (solution.showPlans === false) return <QuoteInvite name={solution.name} />;
   if (!solution.plans?.length) return null;
-  return <SaasPlanList plans={solution.plans} ctaHref={ctaHref} solutionName={solution.name} />;
+  return <SaasPlanList plans={solution.plans} solutionName={solution.name} />;
 }
 
 /** Tags, nombre (h1), descripción y acciones (columna derecha, junto a las capturas). */
@@ -74,12 +77,7 @@ function SolutionInfo({
  * Detalle completo de una solución (`/saas/<código>`): capturas con tags, nombre y descripción;
  * después, en secciones propias, todos los módulos y el comparador de planes (u oferta a medida).
  */
-export function SaasSolutionDetail({
-  solution,
-  modulesTitle,
-  ctaHref,
-  actions,
-}: SaasSolutionDetailProps) {
+export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolutionDetailProps) {
   const { name, screenshots } = solution;
   return (
     <article className="flex flex-col gap-10">
@@ -106,7 +104,7 @@ export function SaasSolutionDetail({
         </div>
       ) : null}
       <div className="border-t border-line pt-10">
-        <SolutionPlans solution={solution} ctaHref={ctaHref} />
+        <SolutionPlans solution={solution} />
       </div>
     </article>
   );

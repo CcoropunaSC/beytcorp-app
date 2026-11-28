@@ -3,13 +3,14 @@
 import CheckIcon from '@heroicons/react/20/solid/CheckIcon';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button/Button';
+import { WhatsAppIcon } from '@/components/ui/whatsapp/WhatsAppIcon';
+import { whatsappLink } from '@/lib/contact';
 import { cn } from '@/lib/cn';
 import { CycleToggle } from './PlanCycleToggle';
 import {
   CYCLE_NAMES,
   type Cycle,
   defaultCycle,
-  interestHref,
   interestMessage,
   planInCycle,
 } from '@/features/catalog/plan-compare';
@@ -17,9 +18,7 @@ import type { SaasPlanSummary } from '@/types/content';
 
 export interface SaasPlanListProps {
   readonly plans: readonly SaasPlanSummary[];
-  /** A dónde lleva «Lo quiero» (formulario de contacto). */
-  readonly ctaHref: string;
-  /** Nombre de la solución, para el mensaje que precarga el formulario. */
+  /** Nombre de la solución, para el mensaje prellenado de WhatsApp. */
   readonly solutionName: string;
 }
 
@@ -53,7 +52,7 @@ function PlanPrice({ plan, cycle }: { plan: SaasPlanSummary; cycle: Cycle }) {
 
 /**
  * Lo que incluye el plan y, al pie (para no desalinear los beneficios entre tarjetas), la
- * prueba gratis y «Lo quiero», que abre el formulario con el mensaje del plan ya escrito.
+ * prueba gratis y «Lo quiero», que abre WhatsApp con el mensaje del plan ya escrito.
  */
 function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: string }) {
   return (
@@ -77,10 +76,13 @@ function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: strin
         <Button
           as="a"
           href={ctaHref}
+          target="_blank"
+          rel="noopener noreferrer"
           size="sm"
           variant={plan.featured ? 'primary' : 'secondary'}
           className="w-full justify-center"
         >
+          <WhatsAppIcon aria-hidden="true" className="size-4" />
           Lo quiero
         </Button>
       </div>
@@ -91,12 +93,10 @@ function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: strin
 function PlanCard({
   plan,
   cycle,
-  ctaHref,
   solutionName,
 }: {
   plan: SaasPlanSummary;
   cycle: Cycle;
-  ctaHref: string;
   solutionName: string;
 }) {
   return (
@@ -115,7 +115,7 @@ function PlanCard({
       <PlanPrice plan={plan} cycle={cycle} />
       <PlanBenefits
         plan={plan}
-        ctaHref={interestHref(ctaHref, interestMessage(solutionName, plan, cycle))}
+        ctaHref={whatsappLink(interestMessage(solutionName, plan, cycle))}
       />
     </li>
   );
@@ -123,9 +123,9 @@ function PlanCard({
 
 /**
  * Comparador de planes de una solución: el mismo ciclo para todos (con el ahorro de los ciclos
- * largos), el precio, lo que incluye cada plan y un acceso directo al formulario.
+ * largos), el precio, lo que incluye cada plan y un acceso directo a WhatsApp.
  */
-export function SaasPlanList({ plans, ctaHref, solutionName }: SaasPlanListProps) {
+export function SaasPlanList({ plans, solutionName }: SaasPlanListProps) {
   const titleId = useId();
   const [cycle, setCycle] = useState<Cycle | undefined>(() => defaultCycle(plans));
   if (plans.length === 0 || !cycle) return null;
@@ -148,13 +148,7 @@ export function SaasPlanList({ plans, ctaHref, solutionName }: SaasPlanListProps
         )}
       >
         {plans.map((plan) => (
-          <PlanCard
-            key={plan.code}
-            plan={plan}
-            cycle={cycle}
-            ctaHref={ctaHref}
-            solutionName={solutionName}
-          />
+          <PlanCard key={plan.code} plan={plan} cycle={cycle} solutionName={solutionName} />
         ))}
       </ul>
     </section>

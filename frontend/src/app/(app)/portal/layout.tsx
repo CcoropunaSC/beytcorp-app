@@ -4,6 +4,9 @@ import UserCircleIcon from '@heroicons/react/24/outline/UserCircleIcon';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app/AppShell';
+import { WhatsAppFab } from '@/components/ui/whatsapp/WhatsAppFab';
+import { whatsappLink } from '@/lib/contact';
+import { SupportContact, supportMessage } from '@/features/portal/SupportContact';
 import { central } from '@/lib/central/client';
 import type { MeResponse } from '@/lib/central/types';
 
@@ -16,6 +19,7 @@ const LINKS = [
 
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const me = await central<MeResponse>('/auth/me');
+  const customer = me.customer?.display_name;
   return (
     <AppShell
       area="Portal"
@@ -24,11 +28,13 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       user={{
         name: me.full_name,
         email: me.email,
-        context: me.customer?.display_name,
+        context: customer,
         area: 'portal',
       }}
+      headerExtra={<SupportContact customer={customer} />}
     >
       {children}
+      <WhatsAppFab href={whatsappLink(supportMessage(customer))} label="Soporte por WhatsApp" />
     </AppShell>
   );
 }

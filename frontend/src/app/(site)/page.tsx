@@ -13,21 +13,16 @@ import { hero } from '@/content/hero';
 import { workProcess } from '@/content/process';
 import { services } from '@/content/services';
 import { site } from '@/content/site';
-import { buildSimpleMailto, buildWhatsAppLink } from '@/features/contact/contact-links';
-import { NEED_OPTIONS } from '@/features/contact/contact.schema';
+import { buildSimpleMailto } from '@/features/contact/contact-links';
+import { contactConfig, whatsappLink } from '@/lib/contact';
 import { SECTION_IDS } from '@/lib/constants';
-import { env } from '@/lib/env';
 import { buildFaqJsonLd, buildOrganizationJsonLd, buildServicesJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-const email = env.NEXT_PUBLIC_CONTACT_EMAIL;
-const whatsappHref = buildWhatsAppLink(
-  { whatsappNumber: env.NEXT_PUBLIC_WHATSAPP_NUMBER },
-  contact.whatsappMessage,
-);
+const { email } = contactConfig;
 
 export default function HomePage() {
   return (
@@ -47,10 +42,12 @@ export default function HomePage() {
       <ContactSection
         id={SECTION_IDS.contact}
         content={contact}
-        email={email}
-        needOptions={NEED_OPTIONS}
         channels={{
-          whatsapp: { label: contact.whatsappLabel, href: whatsappHref },
+          whatsapp: {
+            description: contact.whatsappDescription,
+            label: contact.whatsappLabel,
+            href: whatsappLink(contact.whatsappMessage),
+          },
           email: {
             label: contact.emailLabel,
             address: email,

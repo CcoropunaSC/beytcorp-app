@@ -5,11 +5,8 @@ export const contact: ContactContent = {
   title: '¿Tienes un proyecto en mente?',
   description:
     'Cuéntanos qué quieres construir o qué proceso quieres digitalizar. Te respondemos con una propuesta clara de alcance, tiempos y costos.',
-  formNote:
-    'Al enviar se abrirá tu correo con el mensaje listo. También puedes escribirnos por WhatsApp.',
-  formTitle: 'Escríbenos',
-  channelsTitle: 'Otros canales',
-  whatsappLabel: 'Escríbenos por WhatsApp',
+  whatsappDescription: 'Conversa directamente con nuestro equipo.',
+  whatsappLabel: 'Abrir WhatsApp',
   whatsappMessage: 'Hola, Beytcorp. Me gustaría cotizar un proyecto de software.',
-  emailLabel: 'Envíanos un correo',
+  emailLabel: 'También puedes escribirnos a',
 };

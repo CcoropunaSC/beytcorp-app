@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { DataTable } from '@/components/app/DataTable';
 import { Facts, PageHeader, Panel } from '@/components/app/Panel';
 import { Status } from '@/components/app/Status';
+import { WhatsAppLink } from '@/features/contact/WhatsAppLink';
 import {
   cycleOrTrial,
   date,
@@ -10,7 +11,7 @@ import {
   periodPayment,
   STATE_LABELS,
 } from '@/features/app/format';
-import { AccessPanel } from '@/features/portal/AccessPanel';
+import { AccessPanel, renewMessage } from '@/features/portal/AccessPanel';
 import { STATE_TONES } from '@/features/portal/TenancyCard';
 import { central } from '@/lib/central/client';
 import type { SubscriptionResponse, TenancyResponse } from '@/lib/central/types';
@@ -22,7 +23,11 @@ function CurrentPanel({ tenancy }: { tenancy: TenancyResponse }) {
     return (
       <Panel title="Suscripción vigente">
         <p className="text-sm text-body">
-          No tienes una suscripción vigente. Escríbenos para renovarla; tu información se conserva.
+          No tienes una suscripción vigente.{' '}
+          <WhatsAppLink message={renewMessage(tenancy.product_name)}>
+            Escríbenos por WhatsApp
+          </WhatsAppLink>{' '}
+          para renovarla; tu información se conserva.
         </p>
       </Panel>
     );
@@ -106,7 +111,11 @@ export default async function TenancyPage({ params }: { params: Promise<{ id: st
         title={tenancy.product_name}
         description={
           <>
-            Para renovar o cambiar de plan, comunícate con Beytcorp. Revisa la{' '}
+            Para renovar o cambiar de plan,{' '}
+            <WhatsAppLink message={renewMessage(tenancy.product_name)}>
+              escríbenos por WhatsApp
+            </WhatsAppLink>
+            . Revisa la{' '}
             <Link href="/politica-de-suscripciones" className="text-brand hover:underline">
               política de suscripciones
             </Link>

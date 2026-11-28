@@ -12,7 +12,6 @@ export interface MobileMenuProps {
   readonly isOpen: boolean;
   readonly items: readonly NavItem[];
   readonly activeId: string | null;
-  readonly cta: LinkItem;
   readonly featured: LinkItem;
   readonly onClose: () => void;
 }
@@ -31,12 +30,8 @@ function useMenuLock(isOpen: boolean, onClose: () => void) {
   }, [isOpen, onClose]);
 }
 
-/** Accesos al final del menú: soluciones SaaS (destacado), portal y cotización. */
-function MenuActions({
-  cta,
-  featured,
-  onClose,
-}: Pick<MobileMenuProps, 'cta' | 'featured' | 'onClose'>) {
+/** Accesos al final del menú: soluciones SaaS (destacado) y portal. */
+function MenuActions({ featured, onClose }: Pick<MobileMenuProps, 'featured' | 'onClose'>) {
   return (
     <div className="mt-8 flex flex-col gap-3">
       <Button
@@ -59,23 +54,12 @@ function MenuActions({
       >
         Portal de clientes
       </Button>
-      <Button as="a" href={cta.href} size="lg" className="w-full" onClick={onClose}>
-        {cta.label}
-      </Button>
     </div>
   );
 }
 
 /** Panel oscuro a pantalla completa para móvil. Se cierra con Escape o al navegar. */
-export function MobileMenu({
-  id,
-  isOpen,
-  items,
-  activeId,
-  cta,
-  featured,
-  onClose,
-}: MobileMenuProps) {
+export function MobileMenu({ id, isOpen, items, activeId, featured, onClose }: MobileMenuProps) {
   useMenuLock(isOpen, onClose);
 
   return (
@@ -97,7 +81,7 @@ export function MobileMenu({
               onNavigate={onClose}
             />
           </nav>
-          <MenuActions cta={cta} featured={featured} onClose={onClose} />
+          <MenuActions featured={featured} onClose={onClose} />
         </m.div>
       ) : null}
     </AnimatePresence>

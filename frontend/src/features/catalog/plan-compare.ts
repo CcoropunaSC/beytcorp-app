@@ -60,18 +60,13 @@ export function bestSaving(plans: readonly SaasPlanSummary[], cycle: Cycle): num
   return Math.max(0, ...plans.map((plan) => planInCycle(plan, cycle)?.savingPct ?? 0));
 }
 
-/** Parámetro de la URL con el mensaje que precarga el formulario de contacto. */
-export const INTEREST_PARAM = 'interes';
-
-/** Mensaje predeterminado del formulario al elegir un plan («Lo quiero»). */
+/** Mensaje prellenado de WhatsApp al elegir un plan («Lo quiero»). */
 export function interestMessage(solution: string, plan: SaasPlanSummary, cycle: Cycle): string {
   const payment = CYCLE_NAMES[cycle].label.toLowerCase();
   return `Hola, me interesa el plan ${plan.name} de ${solution} con pago ${payment}. ¿Me ayudan a contratarlo?`;
 }
 
-/** Enlace al formulario de contacto con el mensaje en la URL (`/?interes=…#contacto`). */
-export function interestHref(contactHref: string, message: string): string {
-  const [path, hash] = contactHref.split('#');
-  const query = new URLSearchParams({ [INTEREST_PARAM]: message }).toString();
-  return `${path || '/'}?${query}${hash ? `#${hash}` : ''}`;
+/** Mensaje prellenado de WhatsApp para cotizar una solución sin precios publicados. */
+export function quoteMessage(solution: string): string {
+  return `Hola, me interesa ${solution}. ¿Me envían una propuesta para mi empresa?`;
 }

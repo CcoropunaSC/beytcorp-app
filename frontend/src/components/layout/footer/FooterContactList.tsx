@@ -1,5 +1,5 @@
-import ChatBubbleLeftRightIcon from '@heroicons/react/24/outline/ChatBubbleLeftRightIcon';
 import EnvelopeIcon from '@heroicons/react/24/outline/EnvelopeIcon';
+import { WhatsAppIcon } from '@/components/ui/whatsapp/WhatsAppIcon';
 import { cn } from '@/lib/cn';
 import { footerLinkClass } from './footer.styles';
 
@@ -33,7 +33,7 @@ export function FooterContactList({ contact }: FooterContactListProps) {
           rel="noopener noreferrer"
           className={itemClass}
         >
-          <ChatBubbleLeftRightIcon aria-hidden="true" className="size-5 text-brand" />
+          <WhatsAppIcon aria-hidden="true" className="size-5 text-brand" />
           <span>
             <span className="sr-only">WhatsApp </span>
             {contact.whatsappLabel}

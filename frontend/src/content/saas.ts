@@ -10,7 +10,6 @@ import ShoppingCartIcon from '@heroicons/react/24/outline/ShoppingCartIcon';
 import TruckIcon from '@heroicons/react/24/outline/TruckIcon';
 import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
 import UsersIcon from '@heroicons/react/24/outline/UsersIcon';
-import { SECTION_IDS } from '@/lib/constants';
 import type { SaasContent } from '@/types/content';
 
 // Nombres, rubros, capturas y módulos de ejemplo: reemplazar por los productos reales.
@@ -160,5 +159,4 @@ export const saas: SaasContent = {
       ],
     },
   ],
-  contactHref: `/#${SECTION_IDS.contact}`,
 };

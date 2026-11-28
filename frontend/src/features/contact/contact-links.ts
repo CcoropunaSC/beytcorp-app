@@ -1,5 +1,3 @@
-import { NEED_OPTIONS, type ContactFormData } from './contact.schema';
-
 /** Configuración de los canales de contacto, inyectada por quien llama. */
 export interface ContactConfig {
   readonly email: string;
@@ -17,55 +15,19 @@ export function buildSimpleMailto(email: string, subject?: string): string {
   return `mailto:${email}${query}`;
 }
 
-function getNeedLabel(need: ContactFormData['need']): string {
-  return NEED_OPTIONS.find((option) => option.value === need)?.label ?? need;
-}
-
 /**
- * Arma el asunto y cuerpo del correo a partir de los datos del formulario.
- * @param data Datos validados del formulario.
- * @returns Asunto y cuerpo en texto plano (sin codificar).
- */
-export function buildContactMessage(data: ContactFormData): { subject: string; body: string } {
-  const needLabel = getNeedLabel(data.need);
-  const lines = [
-    `Nombre: ${data.name}`,
-    `Correo: ${data.email}`,
-    data.company ? `Empresa: ${data.company}` : null,
-    `Necesidad: ${needLabel}`,
-    '',
-    data.message,
-  ].filter((line): line is string => line !== null);
-
-  return { subject: `Consulta web: ${needLabel} - ${data.name}`, body: lines.join('\n') };
-}
-
-/**
- * Construye el enlace `mailto:` prellenado del formulario de contacto.
- * @param config Configuración de contacto (correo de destino).
- * @param data Datos validados del formulario.
- * @returns Enlace con asunto y cuerpo codificados con `encodeURIComponent`.
- */
-export function buildMailtoLink(
-  config: Pick<ContactConfig, 'email'>,
-  data: ContactFormData,
-): string {
-  const { subject, body } = buildContactMessage(data);
-  return `mailto:${config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-/**
- * Construye el enlace de WhatsApp con mensaje prellenado.
+ * Construye el enlace de WhatsApp, con mensaje prellenado si se indica.
  * @param config Configuración de contacto (número en formato internacional).
- * @param message Mensaje inicial.
- * @returns Enlace `https://wa.me/<numero>?text=<mensaje>`.
+ * @param message Mensaje inicial opcional.
+ * @returns Enlace `https://wa.me/<numero>` o `https://wa.me/<numero>?text=<mensaje>`.
  */
 export function buildWhatsAppLink(
   config: Pick<ContactConfig, 'whatsappNumber'>,
-  message: string,
+  message?: string,
 ): string {
   const digits = config.whatsappNumber.replace(/\D/g, '');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  const text = message?.trim();
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
 /**

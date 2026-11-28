@@ -1,6 +1,5 @@
 'use client';
 
-import ArrowRightIcon from '@heroicons/react/24/outline/ArrowRightIcon';
 import CloudIcon from '@heroicons/react/24/outline/CloudIcon';
 import { useCallback } from 'react';
 import { Button } from '@/components/ui/button/Button';
@@ -19,7 +18,6 @@ import { NavLinks } from './NavLinks';
 export interface NavbarProps {
   readonly logo: BrandLogoData;
   readonly items: readonly NavItem[];
-  readonly cta: LinkItem;
   /** Acceso destacado junto a "Portal de clientes" (soluciones SaaS). */
   readonly featured: LinkItem;
 }
@@ -61,14 +59,12 @@ export function FeaturedLink({ link, className }: { link: LinkItem; className?: 
   );
 }
 
-/** Acceso al portal, llamado a la acción y botón del menú móvil. */
+/** Soluciones SaaS, acceso al portal y botón del menú móvil. */
 function NavActions({
-  cta,
   featured,
   isMenuOpen,
   onToggle,
 }: {
-  cta: LinkItem;
   featured: LinkItem;
   isMenuOpen: boolean;
   onToggle: () => void;
@@ -85,17 +81,13 @@ function NavActions({
       >
         Portal de clientes
       </Button>
-      <Button as="a" href={cta.href} size="sm" className="hidden sm:inline-flex">
-        {cta.label}
-        <ArrowRightIcon aria-hidden="true" className="size-4" />
-      </Button>
       <MenuToggle isOpen={isMenuOpen} controlsId={MOBILE_MENU_ID} onToggle={onToggle} />
     </div>
   );
 }
 
 /** Barra flotante: transparente arriba y cápsula de vidrio oscuro al desplazarse. */
-export function Navbar({ logo, items, cta, featured }: NavbarProps) {
+export function Navbar({ logo, items, featured }: NavbarProps) {
   const { isSolid, isMenuOpen, toggleMenu, closeMenu, activeId } = useNavbarState(items);
 
   // El menú va fuera del header: un ancestro con backdrop-filter rompería su `position: fixed`.
@@ -114,7 +106,7 @@ export function Navbar({ logo, items, cta, featured }: NavbarProps) {
           <nav aria-label="Principal" className="hidden lg:block">
             <NavLinks items={items} activeId={activeId} />
           </nav>
-          <NavActions cta={cta} featured={featured} isMenuOpen={isMenuOpen} onToggle={toggleMenu} />
+          <NavActions featured={featured} isMenuOpen={isMenuOpen} onToggle={toggleMenu} />
         </Container>
       </header>
       <MobileMenu
@@ -122,7 +114,6 @@ export function Navbar({ logo, items, cta, featured }: NavbarProps) {
         isOpen={isMenuOpen}
         items={items}
         activeId={activeId}
-        cta={cta}
         featured={featured}
         onClose={closeMenu}
       />

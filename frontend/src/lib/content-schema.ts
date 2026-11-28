@@ -41,7 +41,6 @@ export const siteSchema = z.object({
   logo,
   logoOnDark: logo,
   iconSrc: imageSrc,
-  cta: link,
   social: z.array(link.extend({ href: z.url(), icon: iconSchema })),
   legalLinks: z.array(link),
 });
@@ -97,7 +96,6 @@ export const saasSchema = z.object({
       }),
     )
     .min(1),
-  contactHref: text,
 });
 
 export const processSchema = z.object({
@@ -118,9 +116,7 @@ export const faqSchema = z.object({
 
 export const contactSchema = z.object({
   ...intro,
-  formNote: text,
-  formTitle: text,
-  channelsTitle: text,
+  whatsappDescription: text,
   whatsappLabel: text,
   whatsappMessage: text,
   emailLabel: text,

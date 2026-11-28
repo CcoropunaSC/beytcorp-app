@@ -21,7 +21,6 @@ export interface SiteConfig {
   /** Logo para fondos oscuros (navbar y footer). */
   readonly logoOnDark: BrandLogo;
   readonly iconSrc: string;
-  readonly cta: LinkItem;
   readonly social: readonly SocialLink[];
   readonly legalLinks: readonly LinkItem[];
 }
@@ -137,8 +136,6 @@ export interface SaasContent extends SectionIntro {
   /** Título de la sección con todos los módulos en el detalle. */
   readonly allModulesTitle: string;
   readonly solutions: readonly SaasSolution[];
-  /** Formulario de contacto: a dónde llevan «Lo quiero» y «Cotiza esta solución». */
-  readonly contactHref: string;
 }
 
 export interface ProcessStep {
@@ -176,11 +173,9 @@ export interface FaqContent extends SectionIntro {
 }
 
 export interface ContactContent extends SectionIntro {
-  /** Cómo se envía el formulario (debajo de la descripción). */
-  readonly formNote: string;
-  readonly formTitle: string;
-  readonly channelsTitle: string;
+  readonly whatsappDescription: string;
   readonly whatsappLabel: string;
+  /** Mensaje prellenado al abrir WhatsApp desde la sección. */
   readonly whatsappMessage: string;
   readonly emailLabel: string;
 }

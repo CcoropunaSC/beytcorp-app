@@ -363,20 +363,17 @@ export interface SaasScreenshot {
 
 ### 7.8 CTA final y contacto
 
-- Bloque de ancho completo con orbe de fondo, titular de cierre y botón primario.
-- Formulario en `GlassCard`:
-  - Campos: nombre, correo electrónico, empresa (opcional), tipo de necesidad (select: desarrollo a medida, análisis de datos, Power BI, automatización, SaaS, otro) y mensaje.
-  - Validación con el esquema Zod de `features/contact/`, con mensajes accesibles asociados a cada campo.
-  - Estados: `idle`, `preparing`, `opened` y `error`.
-  - **Sin backend:** al enviar se construye un enlace `mailto:` con asunto y cuerpo prellenados (`encodeURIComponent` en cada valor) y se abre el cliente de correo del visitante.
-- Canal alternativo junto al formulario:
-  - **WhatsApp:** botón con `https://wa.me/<numero>?text=<mensaje>` y mensaje prellenado. Icono `ChatBubbleLeftRightIcon`.
-  - **Correo directo:** enlace `mailto:` simple.
+- Sin formulario. WhatsApp es el canal principal y el correo, el secundario. En los textos visibles no se rotulan como «oficial» o «alternativo».
+- Sección de contacto: titular a la izquierda y, a la derecha, una tarjeta destacada de WhatsApp (una frase breve y el botón que abre `https://wa.me/<numero>?text=<mensaje>`) y, debajo, el correo con un enlace `mailto:` simple.
+- Los CTA con mensaje predeterminado abren WhatsApp directamente (pestaña nueva), sin pasar por la sección de contacto: «Lo quiero» de cada plan (plan, solución y ciclo) y «Cotiza esta solución» de las soluciones sin precios publicados. «Cotiza tu proyecto» aparece solo en el inicio (no en la barra de navegación) y lleva al ancla `#contacto`.
+- Botón circular fijo en la esquina inferior derecha (`WhatsAppFab`) en todo el sitio público y en el portal de clientes.
+- Portal de clientes: el contacto de soporte (WhatsApp con su número) se muestra en la cabecera, y cada «escríbenos» es un enlace a WhatsApp con el mensaje del caso (renovar, ayuda para ingresar, contratar, cambiar datos de la empresa).
+- El logotipo de WhatsApp es un SVG propio (`components/ui/whatsapp/WhatsAppIcon.tsx`), sin librerías externas.
 - Valores de ejemplo en variables de entorno, reemplazables sin tocar código:
   - `NEXT_PUBLIC_CONTACT_EMAIL`: valor de ejemplo `contacto@ejemplo.com`
   - `NEXT_PUBLIC_WHATSAPP_NUMBER`: valor de ejemplo `51999999999` (formato internacional sin signos)
   - Se leen en `src/lib/env.ts` con validación Zod y se documentan en `.env.example`.
-- Las funciones de `features/contact/` reciben la configuración de contacto como parámetro (inversión de dependencias); no leen `process.env` internamente.
+- Las funciones de `features/contact/` reciben la configuración de contacto como parámetro (inversión de dependencias); no leen `process.env` internamente. `src/lib/contact.ts` las une con las variables de entorno (`contactConfig`, `whatsappLink(mensaje)`).
 
 ### 7.9 Footer
 

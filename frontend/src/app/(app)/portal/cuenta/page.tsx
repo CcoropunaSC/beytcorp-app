@@ -1,6 +1,7 @@
 import PencilSquareIcon from '@heroicons/react/24/outline/PencilSquareIcon';
 import { ModalForm } from '@/components/app/ModalForm';
 import { Facts, PageHeader, Panel } from '@/components/app/Panel';
+import { WhatsAppLink } from '@/features/contact/WhatsAppLink';
 import { AccountForm } from '@/features/portal/AccountForm';
 import { central } from '@/lib/central/client';
 import type { CustomerResponse } from '@/lib/central/types';
@@ -53,7 +54,13 @@ export default async function AccountPage() {
             ]}
           />
           <p className="mt-4 text-xs text-muted">
-            Para cambiar la razón social o el documento, escríbenos.
+            Para cambiar la razón social o el documento,{' '}
+            <WhatsAppLink
+              message={`Hola, Beytcorp. Quiero actualizar la razón social o el documento de ${customer.legal_name}.`}
+            >
+              escríbenos por WhatsApp
+            </WhatsAppLink>
+            .
           </p>
         </Panel>
         <ContactPanel customer={customer} canEdit={Boolean(me.permissions.portal_account?.edit)} />

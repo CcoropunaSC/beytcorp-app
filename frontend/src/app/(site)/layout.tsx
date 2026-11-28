@@ -2,23 +2,15 @@ import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/footer/Footer';
 import { Navbar } from '@/components/layout/navbar/Navbar';
 import { SkipLink } from '@/components/layout/skip-link/SkipLink';
+import { WhatsAppFab } from '@/components/ui/whatsapp/WhatsAppFab';
 import { contact } from '@/content/contact';
 import { navigation } from '@/content/navigation';
 import { site } from '@/content/site';
-import {
-  buildSimpleMailto,
-  buildWhatsAppLink,
-  formatPhoneNumber,
-} from '@/features/contact/contact-links';
+import { buildSimpleMailto, formatPhoneNumber } from '@/features/contact/contact-links';
+import { contactConfig, whatsappLink } from '@/lib/contact';
 import { MAIN_CONTENT_ID } from '@/lib/constants';
-import { env } from '@/lib/env';
 
-const contactConfig = {
-  email: env.NEXT_PUBLIC_CONTACT_EMAIL,
-  whatsappNumber: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
-};
-
-/** Sitio público: navbar, contenido y footer. */
+/** Sitio público: navbar, contenido, footer y el botón fijo de WhatsApp. */
 export default function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <>
@@ -26,7 +18,6 @@ export default function SiteLayout({ children }: Readonly<{ children: ReactNode 
       <Navbar
         logo={site.logoOnDark}
         items={navigation.main}
-        cta={site.cta}
         featured={navigation.featured}
       />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
@@ -44,9 +35,10 @@ export default function SiteLayout({ children }: Readonly<{ children: ReactNode 
           email: contactConfig.email,
           emailHref: buildSimpleMailto(contactConfig.email),
           whatsappLabel: formatPhoneNumber(contactConfig.whatsappNumber),
-          whatsappHref: buildWhatsAppLink(contactConfig, contact.whatsappMessage),
+          whatsappHref: whatsappLink(contact.whatsappMessage),
         }}
       />
+      <WhatsAppFab href={whatsappLink(contact.whatsappMessage)} />
     </>
   );
 }

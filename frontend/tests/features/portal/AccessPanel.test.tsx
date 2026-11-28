@@ -29,13 +29,24 @@ describe('AccessPanel', () => {
   it('mientras el SaaS crea el tenant, avisa y no ofrece el enlace', () => {
     render(<AccessPanel tenancy={tenancy({ provisioned_at: null })} />);
     expect(screen.getByText('Preparando tu acceso…')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ir a la aplicación' })).not.toBeInTheDocument();
   });
 
   it('sin suscripción vigente, explica que el ingreso está bloqueado', () => {
     render(<AccessPanel tenancy={tenancy({ state: 'none' })} />);
     expect(screen.getByText('Sin acceso')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ir a la aplicación' })).not.toBeInTheDocument();
+  });
+
+  it('ofrece WhatsApp con el mensaje de renovación y el de ayuda para ingresar', () => {
+    render(<AccessPanel tenancy={tenancy({ state: 'none' })} />);
+    const texts = screen
+      .getAllByRole('link', { name: /WhatsApp/i })
+      .map((link) => new URL(link.getAttribute('href')!).searchParams.get('text'));
+    expect(texts).toEqual([
+      'Hola, Beytcorp. Quiero renovar mi suscripción de Ferrexie.',
+      'Hola, Beytcorp. Necesito ayuda para ingresar a Ferrexie.',
+    ]);
   });
 
   it('nunca muestra contraseñas', () => {

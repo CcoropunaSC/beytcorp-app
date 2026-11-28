@@ -56,8 +56,8 @@ describe('comparador de planes', () => {
     expect(bestSaving(PLANS, 'annual')).toBe(17);
   });
 
-  it('cambia todos los planes al mismo ciclo y lleva al formulario', () => {
-    render(<SaasPlanList plans={PLANS} ctaHref="/#contacto" solutionName="Ferrexie" />);
+  it('cambia todos los planes al mismo ciclo y «Lo quiero» abre WhatsApp', () => {
+    render(<SaasPlanList plans={PLANS} solutionName="Ferrexie" />);
     expect(screen.getAllByText('al mes')).toHaveLength(3);
     fireEvent.click(screen.getByRole('radio', { name: /Anual/ }));
     expect(screen.getByRole('radio', { name: /Anual/ })).toHaveAttribute('aria-checked', 'true');
@@ -67,14 +67,16 @@ describe('comparador de planes', () => {
     expect(within(pro).getByText('Recomendado')).toBeInTheDocument();
     expect(within(pro).getByText(/Ahorras S\/\s?298\.00 al año/)).toBeInTheDocument();
     expect(screen.getByText('14 días de prueba gratis')).toBeInTheDocument();
-    const href = screen.getAllByRole('link', { name: 'Lo quiero' })[1]!.getAttribute('href')!;
-    expect(href.startsWith('/?interes=') && href.endsWith('#contacto')).toBe(true);
-    expect(new URLSearchParams(href.slice(2, href.indexOf('#'))).get('interes')).toBe(
+    const link = screen.getAllByRole('link', { name: 'Lo quiero' })[1]!;
+    expect(link).toHaveAttribute('target', '_blank');
+    const url = new URL(link.getAttribute('href')!);
+    expect(url.origin + url.pathname).toBe('https://wa.me/51999999999');
+    expect(url.searchParams.get('text')).toBe(
       'Hola, me interesa el plan PRO de Ferrexie con pago anual. ¿Me ayudan a contratarlo?',
     );
   });
 
-  it('una solución sin planes publicados invita a cotizar', () => {
+  it('una solución sin planes publicados invita a cotizar por WhatsApp', () => {
     const solution: SaasSolution = {
       id: 'x',
       name: 'Beyt Salud',
@@ -85,11 +87,11 @@ describe('comparador de planes', () => {
       plans: [],
       showPlans: false,
     };
-    render(<SaasSolutionDetail solution={solution} modulesTitle="Módulos" ctaHref="/#contacto" />);
+    render(<SaasSolutionDetail solution={solution} modulesTitle="Módulos" />);
     expect(screen.queryByText('Planes y precios')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Cotiza esta solución/ })).toHaveAttribute(
-      'href',
-      '/#contacto',
+    const href = screen.getByRole('link', { name: /Cotiza esta solución/ }).getAttribute('href')!;
+    expect(new URL(href).searchParams.get('text')).toBe(
+      'Hola, me interesa Beyt Salud. ¿Me envían una propuesta para mi empresa?',
     );
   });
 

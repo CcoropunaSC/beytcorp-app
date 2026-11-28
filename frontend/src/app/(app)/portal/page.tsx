@@ -1,4 +1,5 @@
 import { Empty, PageHeader } from '@/components/app/Panel';
+import { WhatsAppLink } from '@/features/contact/WhatsAppLink';
 import { TenancyCard } from '@/features/portal/TenancyCard';
 import { central } from '@/lib/central/client';
 import type { TenancyResponse } from '@/lib/central/types';
@@ -12,7 +13,13 @@ export default async function PortalHomePage() {
         description="Tus soluciones de Beytcorp con su plan y vigencia."
       />
       {tenancies.length === 0 ? (
-        <Empty>Aún no tienes suscripciones. Escríbenos para contratar una solución.</Empty>
+        <Empty>
+          Aún no tienes suscripciones.{' '}
+          <WhatsAppLink message="Hola, Beytcorp. Quiero contratar una solución.">
+            Escríbenos por WhatsApp
+          </WhatsAppLink>{' '}
+          para contratar una solución.
+        </Empty>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {tenancies.map((tenancy) => (

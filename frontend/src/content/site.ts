@@ -1,4 +1,4 @@
-import { SECTION_IDS, SITE_URL } from '@/lib/constants';
+import { SITE_URL } from '@/lib/constants';
 import type { SiteConfig } from '@/types/content';
 
 export const site: SiteConfig = {
@@ -27,7 +27,6 @@ export const site: SiteConfig = {
     wordmark: 'Beytcorp',
   },
   iconSrc: '/brand/icon.png',
-  cta: { label: 'Cotiza tu proyecto', href: `/#${SECTION_IDS.contact}` },
   // Sin perfiles oficiales todavía: el footer solo muestra redes si hay entradas.
   social: [],
   legalLinks: [

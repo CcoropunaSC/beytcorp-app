@@ -43,12 +43,15 @@ export function AppShell({
   areaIcon,
   links,
   user,
+  headerExtra,
   children,
 }: {
   area: string;
   areaIcon: HeroIconComponent;
   links: readonly ShellLink[];
   user: UserMenuData;
+  /** Contenido junto al menú de cuenta (p. ej. el contacto de soporte del portal). */
+  headerExtra?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -59,7 +62,10 @@ export function AppShell({
             <BrandLogo logo={site.logoOnDark} />
             <AreaBadge area={area} icon={areaIcon} />
           </div>
-          <UserMenu user={user} />
+          <div className="flex items-center gap-2">
+            {headerExtra}
+            <UserMenu user={user} />
+          </div>
         </div>
         <ShellNav area={area} links={links} />
       </header>

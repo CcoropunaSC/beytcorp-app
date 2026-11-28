@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * Página propia de un SaaS (`/saas/<código>`): para buscadores y para compartirla con clientes.
- * Capturas, módulos y el comparador de planes; cada plan lleva al formulario de contacto.
+ * Capturas, módulos y el comparador de planes; cada plan abre WhatsApp con su mensaje.
  */
 export default async function SaasProductPage({ params }: Params) {
   const { code } = await params;
@@ -82,7 +82,6 @@ export default async function SaasProductPage({ params }: Params) {
           <SaasSolutionDetail
             solution={solution}
             modulesTitle={saas.allModulesTitle}
-            ctaHref={saas.contactHref}
             actions={<ShareLinkButton url={url} title={solution.name} />}
           />
         </Card>
