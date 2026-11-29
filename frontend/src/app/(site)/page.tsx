@@ -4,7 +4,6 @@ import { AboutSection } from '@/components/sections/about/AboutSection';
 import { ContactSection } from '@/components/sections/contact/ContactSection';
 import { FaqSection } from '@/components/sections/faq/FaqSection';
 import { HeroSection } from '@/components/sections/hero/HeroSection';
-import { ProcessSection } from '@/components/sections/process/ProcessSection';
 import { ServicesSection } from '@/components/sections/services/ServicesSection';
 import { about } from '@/content/about';
 import { contact } from '@/content/contact';
@@ -36,8 +35,7 @@ export default function HomePage() {
       />
       <HeroSection id={SECTION_IDS.hero} content={hero} />
       <ServicesSection id={SECTION_IDS.services} content={services} />
-      <ProcessSection id={SECTION_IDS.process} content={workProcess} />
-      <AboutSection id={SECTION_IDS.about} content={about} />
+      <AboutSection id={SECTION_IDS.about} content={about} process={workProcess} />
       <FaqSection id={SECTION_IDS.faq} content={faq} />
       <ContactSection
         id={SECTION_IDS.contact}

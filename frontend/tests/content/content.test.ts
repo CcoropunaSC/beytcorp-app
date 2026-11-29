@@ -54,7 +54,6 @@ describe('contenido', () => {
     expect(navigation.main.map((item) => item.label)).toEqual([
       'Inicio',
       'Servicios',
-      'Proceso',
       'Nosotros',
       'FAQ',
       'Contacto',

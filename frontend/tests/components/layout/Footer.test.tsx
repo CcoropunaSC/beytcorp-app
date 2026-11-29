@@ -21,9 +21,7 @@ const props: FooterProps = {
 describe('Footer', () => {
   it('muestra el copyright con el año y la razón social', () => {
     render(<Footer {...props} />);
-    expect(
-      screen.getByText('© 2026 Beytcorp. Todos los derechos reservados.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('© 2026 Beytcorp. Todos los derechos reservados.')).toBeInTheDocument();
   });
 
   it('usa los datos de contacto recibidos', () => {

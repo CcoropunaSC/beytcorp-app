@@ -8,7 +8,6 @@ export const SCROLL_THRESHOLD_PX = 16;
 export const SECTION_IDS = {
   hero: 'inicio',
   services: 'servicios',
-  process: 'proceso',
   about: 'nosotros',
   faq: 'preguntas-frecuentes',
   contact: 'contacto',

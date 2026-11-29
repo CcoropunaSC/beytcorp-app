@@ -34,10 +34,10 @@ export function ProcessStepItem({
       <div>
         <div className="flex items-center gap-2.5">
           <Icon aria-hidden="true" className="size-5 text-muted" />
-          <h3 className="text-xl font-semibold tracking-tight text-ink">
+          <h4 className="text-xl font-semibold tracking-tight text-ink">
             <span className="sr-only">Paso {position}: </span>
             {title}
-          </h3>
+          </h4>
         </div>
         <p className="mt-3 text-[0.9375rem] leading-relaxed text-body">{description}</p>
       </div>

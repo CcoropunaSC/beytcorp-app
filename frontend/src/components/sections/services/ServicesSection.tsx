@@ -30,7 +30,6 @@ export function ServicesSection({ id, content }: ServicesSectionProps) {
     <section id={id} aria-labelledby={TITLE_ID} className="relative bg-canvas py-24 lg:py-32">
       <Container>
         <SectionHeading
-          index={1}
           align="left"
           eyebrow={content.eyebrow}
           title={content.title}

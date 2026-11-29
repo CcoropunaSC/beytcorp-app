@@ -20,7 +20,6 @@ export function FaqSection({ id, content }: FaqSectionProps) {
     >
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <SectionHeading
-          index={4}
           align="left"
           eyebrow={content.eyebrow}
           title={content.title}

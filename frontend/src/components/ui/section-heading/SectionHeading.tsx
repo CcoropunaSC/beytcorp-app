@@ -8,20 +8,17 @@ export interface SectionHeadingProps extends Omit<ComponentProps<'div'>, 'title'
   readonly titleId: string;
   readonly description?: string;
   readonly align?: 'center' | 'left';
-  /** Número de sección que se muestra en el eyebrow (`01`, `02`…). */
-  readonly index?: number;
   /** `h1` cuando la sección es el contenido principal de su página. */
   readonly as?: 'h1' | 'h2';
 }
 
-/** Encabezado de sección: eyebrow con índice, `h2` grande y descripción. */
+/** Encabezado de sección: eyebrow, `h2` grande y descripción. */
 export function SectionHeading({
   eyebrow,
   title,
   titleId,
   description,
   align = 'center',
-  index,
   as: Heading = 'h2',
   className,
   ...props
@@ -32,7 +29,7 @@ export function SectionHeading({
       className={cn('max-w-3xl', centered && 'mx-auto text-center [&>p]:mx-auto', className)}
       {...props}
     >
-      <Eyebrow text={eyebrow} index={index} centered={centered} />
+      <Eyebrow text={eyebrow} centered={centered} />
       <Heading
         id={titleId}
         className="mt-5 text-[2.125rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-5xl lg:text-[3.5rem]"
@@ -50,11 +47,10 @@ export function SectionHeading({
 
 interface EyebrowProps {
   readonly text: string;
-  readonly index?: number;
   readonly centered: boolean;
 }
 
-function Eyebrow({ text, index, centered }: EyebrowProps) {
+function Eyebrow({ text, centered }: EyebrowProps) {
   return (
     <p
       className={cn(
@@ -64,11 +60,6 @@ function Eyebrow({ text, index, centered }: EyebrowProps) {
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
       {text}
-      {index ? (
-        <span aria-hidden="true" className="tracking-normal text-muted/70 tabular-nums">
-          ({String(index).padStart(2, '0')})
-        </span>
-      ) : null}
     </p>
   );
 }

@@ -2,23 +2,25 @@ import { Container } from '@/components/ui/container/Container';
 import { IconBadge } from '@/components/ui/icon-badge/IconBadge';
 import { Reveal } from '@/components/ui/reveal/Reveal';
 import { SectionHeading } from '@/components/ui/section-heading/SectionHeading';
-import type { AboutContent } from '@/types/content';
+import type { AboutContent, ProcessContent } from '@/types/content';
+import { AboutProcess } from './AboutProcess';
 
 export interface AboutSectionProps {
   readonly id: string;
   readonly content: AboutContent;
+  /** Cómo trabajamos: se muestra dentro de Nosotros, después de los valores. */
+  readonly process: ProcessContent;
 }
 
 const TITLE_ID = 'about-title';
 
-/** Quiénes somos: encabezado, enfoque destacado como cita y los valores en tarjetas. */
-export function AboutSection({ id, content }: AboutSectionProps) {
+/** Quiénes somos: encabezado, enfoque destacado como cita, valores en tarjetas y cómo trabajamos. */
+export function AboutSection({ id, content, process }: AboutSectionProps) {
   return (
     <section id={id} aria-labelledby={TITLE_ID} className="bg-canvas py-24 lg:py-32">
       <Container>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <SectionHeading
-            index={3}
             align="left"
             eyebrow={content.eyebrow}
             title={content.title}
@@ -38,6 +40,7 @@ export function AboutSection({ id, content }: AboutSectionProps) {
           </Reveal>
         </div>
         <ValueList values={content.values} />
+        <AboutProcess content={process} />
       </Container>
     </section>
   );
