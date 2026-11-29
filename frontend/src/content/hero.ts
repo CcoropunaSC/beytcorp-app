@@ -10,7 +10,7 @@ export const hero: HeroContent = {
   title: [
     { text: 'Impulsamos ' },
     { text: 'el crecimiento de tu empresa', highlight: true },
-    { text: ' a través de la tecnología' },
+    { text: ' con la tecnología' },
   ],
   subtitle:
     'Creamos software a medida, plataformas SaaS, soluciones de inteligencia de negocios y automatización de procesos para optimizar la gestión de tu empresa.',
