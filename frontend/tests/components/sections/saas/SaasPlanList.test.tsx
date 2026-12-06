@@ -32,7 +32,7 @@ function plan(
     prices,
     trialDays: 0,
     featured: false,
-    highlights: [`Beneficio ${code}`],
+    highlights: [{ label: `Beneficio ${code}` }],
     ...extra,
   } satisfies SaasPlanSummary;
 }

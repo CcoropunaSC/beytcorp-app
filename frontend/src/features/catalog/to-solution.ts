@@ -1,6 +1,6 @@
 import type { PublicPlan, PublicProduct } from '@/lib/central/types';
 import { ACCENT_TONES, type AccentTone } from '@/types/tone';
-import type { SaasPlanSummary, SaasSolution } from '@/types/content';
+import type { PlanBenefit, SaasPlanSummary, SaasSolution } from '@/types/content';
 import { iconByName } from './icons';
 
 /** Funciones puras: catálogo público de la central → contenido de la landing. */
@@ -9,12 +9,27 @@ function tone(accent: string): AccentTone {
   return (ACCENT_TONES as readonly string[]).includes(accent) ? (accent as AccentTone) : 'primary';
 }
 
+/** Separa etiqueta y valor: el primer `: ` (con espacio, para no cortar `9:00` ni `1:1`). */
+const BENEFIT_SEPARATOR = ': ';
+
+/**
+ * Un beneficio a partir de su línea: `Usuarios: 3` → `{ label: 'Usuarios', value: '3' }`. Sin
+ * `: `, o con la etiqueta o el valor vacíos, la línea completa es la etiqueta.
+ */
+export function parseBenefit(line: string): PlanBenefit {
+  const index = line.indexOf(BENEFIT_SEPARATOR);
+  const label = line.slice(0, index).trim();
+  const value = line.slice(index + BENEFIT_SEPARATOR.length).trim();
+  return index > 0 && label && value ? { label, value } : { label: line };
+}
+
 /** Beneficios del plan: una línea de su descripción por beneficio (las vacías se omiten). */
-export function planHighlights(description: string | null): string[] {
+export function planHighlights(description: string | null): PlanBenefit[] {
   return (description ?? '')
     .split('\n')
     .map((line) => line.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(parseBenefit);
 }
 
 /**

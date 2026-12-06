@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { toPlanSummary, toSolution } from '@/features/catalog/to-solution';
+import {
+  parseBenefit,
+  planHighlights,
+  toPlanSummary,
+  toSolution,
+} from '@/features/catalog/to-solution';
 import { homeFor, safeNext } from '@/features/auth/routes';
 import {
   cycleOrTrial,
@@ -55,7 +60,11 @@ describe('catálogo de la central → landing', () => {
     const plan = toPlanSummary(product.plans[0]!);
     expect(plan.monthlyFrom).toBe('124.17');
     expect(plan.prices.map((p) => p.cycle)).toEqual(['monthly', 'annual']);
-    expect(plan.highlights).toEqual(['10 usuarios', 'Ventas ilimitadas', 'Facturación']);
+    expect(plan.highlights).toEqual([
+      { label: '10 usuarios' },
+      { label: 'Ventas ilimitadas' },
+      { label: 'Facturación' },
+    ]);
     expect(toPlanSummary({ ...product.plans[0]!, description: null }).highlights).toEqual([]);
   });
 
@@ -115,5 +124,27 @@ describe('textos compartidos por consola y portal', () => {
   it('documento legible', () => {
     expect(taxIdText('foreign_id', 'X1')).toBe('Doc. extranjero X1');
     expect(taxIdText('ruc', '20123456786')).toBe('RUC 20123456786');
+  });
+});
+
+describe('beneficios del plan («Etiqueta: valor»)', () => {
+  it.each([
+    ['Usuarios: 3', { label: 'Usuarios', value: '3' }],
+    ['Créditos mensuales: 1,000', { label: 'Créditos mensuales', value: '1,000' }],
+    ['Soporte: lunes a viernes', { label: 'Soporte', value: 'lunes a viernes' }],
+    ['Nota: valor: con dos puntos', { label: 'Nota', value: 'valor: con dos puntos' }],
+    ['Facturación electrónica', { label: 'Facturación electrónica' }],
+    ['Horario 9:00 a 18:00', { label: 'Horario 9:00 a 18:00' }],
+    ['Proporción 1:1', { label: 'Proporción 1:1' }],
+    [': 3', { label: ': 3' }],
+  ])('«%s»', (line, expected) => {
+    expect(parseBenefit(line)).toEqual(expected);
+  });
+
+  it('planHighlights recorta, omite líneas vacías y separa cada una', () => {
+    expect(planHighlights('  Usuarios:   3  \n\nFacturación\n')).toEqual([
+      { label: 'Usuarios', value: '3' },
+      { label: 'Facturación' },
+    ]);
   });
 });

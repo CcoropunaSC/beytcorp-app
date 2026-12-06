@@ -104,6 +104,15 @@ export interface SaasPlanPrice {
   readonly monthlyEquivalent: string;
 }
 
+/**
+ * Un beneficio del plan. `Usuarios: 3` → etiqueta «Usuarios» y valor «3» (se resalta en la web);
+ * una línea sin `: ` solo tiene etiqueta.
+ */
+export interface PlanBenefit {
+  readonly label: string;
+  readonly value?: string;
+}
+
 export interface SaasPlanSummary {
   readonly code: string;
   readonly name: string;
@@ -115,7 +124,8 @@ export interface SaasPlanSummary {
   readonly trialDays: number;
   readonly featured: boolean;
   /** Beneficios del plan, una línea de su descripción por beneficio ("10 usuarios"). */
-  readonly highlights: readonly string[];
+  /** Beneficios del plan: una línea de su descripción por beneficio. */
+  readonly highlights: readonly PlanBenefit[];
 }
 
 export interface SaasSolution {

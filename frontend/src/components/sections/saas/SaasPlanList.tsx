@@ -14,7 +14,7 @@ import {
   interestMessage,
   planInCycle,
 } from '@/features/catalog/plan-compare';
-import type { SaasPlanSummary } from '@/types/content';
+import type { PlanBenefit, SaasPlanSummary } from '@/types/content';
 
 export interface SaasPlanListProps {
   readonly plans: readonly SaasPlanSummary[];
@@ -50,6 +50,17 @@ function PlanPrice({ plan, cycle }: { plan: SaasPlanSummary; cycle: Cycle }) {
   );
 }
 
+/** `Etiqueta: valor`: la etiqueta a la izquierda y el valor resaltado a la derecha. */
+function Benefit({ item }: { item: PlanBenefit }) {
+  if (!item.value) return <span>{item.label}</span>;
+  return (
+    <span className="flex flex-1 items-baseline justify-between gap-3">
+      <span>{item.label}</span>
+      <span className="text-right font-semibold text-ink tabular-nums">{item.value}</span>
+    </span>
+  );
+}
+
 /**
  * Lo que incluye el plan y, al pie (para no desalinear los beneficios entre tarjetas), la
  * prueba gratis y «Lo quiero», que abre WhatsApp con el mensaje del plan ya escrito.
@@ -59,10 +70,10 @@ function PlanBenefits({ plan, ctaHref }: { plan: SaasPlanSummary; ctaHref: strin
     <>
       {plan.highlights.length > 0 ? (
         <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-          {plan.highlights.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm text-body">
+          {plan.highlights.map((item, index) => (
+            <li key={`${index}-${item.label}`} className="flex items-start gap-2 text-sm text-body">
               <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-signal" />
-              {item}
+              <Benefit item={item} />
             </li>
           ))}
         </ul>
