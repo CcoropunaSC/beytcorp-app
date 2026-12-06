@@ -17,6 +17,15 @@ export function planHighlights(description: string | null): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Las capturas se suben a R2 desde la consola (https://). Una URL anterior (rutas de ejemplo del
+ * sitio o http://localhost de desarrollo) se descarta: si no queda ninguna, la portada usa la
+ * ilustración genérica en lugar de una imagen rota o de ejemplo.
+ */
+export function isServableImage(url: string): boolean {
+  return url.startsWith('https://');
+}
+
 export function toPlanSummary(plan: PublicPlan): SaasPlanSummary {
   const monthly = plan.prices
     .map((price) => Number(price.monthly_equivalent))
@@ -44,11 +53,13 @@ export function toSolution(product: PublicProduct): SaasSolution {
     description: product.description ?? product.tagline ?? '',
     // `?.`: tolera una respuesta en caché anterior a los tags (despliegue o revalidación).
     sector: { tags: product.tags?.length ? product.tags : ['SaaS'], tone: tone(product.accent) },
-    screenshots: product.screenshots.map((shot) => ({
-      src: shot.image_url,
-      alt: shot.alt,
-      ...(shot.caption ? { caption: shot.caption } : {}),
-    })),
+    screenshots: product.screenshots
+      .filter((shot) => isServableImage(shot.image_url))
+      .map((shot) => ({
+        src: shot.image_url,
+        alt: shot.alt,
+        ...(shot.caption ? { caption: shot.caption } : {}),
+      })),
     modules: product.highlights.map((item) => ({
       title: item.title,
       description: item.description,

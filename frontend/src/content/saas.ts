@@ -12,7 +12,8 @@ import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
 import UsersIcon from '@heroicons/react/24/outline/UsersIcon';
 import type { SaasContent } from '@/types/content';
 
-// Nombres, rubros, capturas y módulos de ejemplo: reemplazar por los productos reales.
+// Contenido de respaldo si la central no responde: nombres, rubros y módulos de ejemplo. Sin
+// capturas: la portada muestra la ilustración genérica (las reales se suben a R2 desde la consola).
 export const saas: SaasContent = {
   eyebrow: 'Soluciones SaaS',
   title: 'Plataformas listas para operar desde el primer día',
@@ -27,23 +28,7 @@ export const saas: SaasContent = {
       description:
         'Controla inventario, ventas y reposición de todas tus tiendas desde un solo panel.',
       sector: { tags: ['Retail', 'Comercio'], tone: 'amber' },
-      screenshots: [
-        {
-          src: '/images/saas/beyt-retail/screenshot-01.webp',
-          alt: 'Captura de Beyt Retail: panel comercial',
-          caption: 'Panel comercial',
-        },
-        {
-          src: '/images/saas/beyt-retail/screenshot-02.webp',
-          alt: 'Captura de Beyt Retail: inventario por tienda',
-          caption: 'Inventario por tienda',
-        },
-        {
-          src: '/images/saas/beyt-retail/screenshot-03.webp',
-          alt: 'Captura de Beyt Retail: reposición automática',
-          caption: 'Reposición automática',
-        },
-      ],
+      screenshots: [],
       modules: [
         {
           title: 'Inventario',
@@ -73,23 +58,7 @@ export const saas: SaasContent = {
       description:
         'Organiza la agenda, los pacientes y la facturación de tu clínica o consultorio.',
       sector: { tags: ['Clínicas', 'Salud'], tone: 'emerald' },
-      screenshots: [
-        {
-          src: '/images/saas/beyt-salud/screenshot-01.webp',
-          alt: 'Captura de Beyt Salud: agenda de citas',
-          caption: 'Agenda de citas',
-        },
-        {
-          src: '/images/saas/beyt-salud/screenshot-02.webp',
-          alt: 'Captura de Beyt Salud: ficha del paciente',
-          caption: 'Ficha del paciente',
-        },
-        {
-          src: '/images/saas/beyt-salud/screenshot-03.webp',
-          alt: 'Captura de Beyt Salud: indicadores de atención',
-          caption: 'Indicadores de atención',
-        },
-      ],
+      screenshots: [],
       modules: [
         {
           title: 'Agenda',
@@ -118,23 +87,7 @@ export const saas: SaasContent = {
       name: 'Beyt Logística',
       description: 'Planifica rutas, sigue tus entregas y mide el desempeño de tu flota.',
       sector: { tags: ['Transporte', 'Logística'], tone: 'cyan' },
-      screenshots: [
-        {
-          src: '/images/saas/beyt-logistica/screenshot-01.webp',
-          alt: 'Captura de Beyt Logística: seguimiento de flota',
-          caption: 'Seguimiento de flota',
-        },
-        {
-          src: '/images/saas/beyt-logistica/screenshot-02.webp',
-          alt: 'Captura de Beyt Logística: planificación de rutas',
-          caption: 'Planificación de rutas',
-        },
-        {
-          src: '/images/saas/beyt-logistica/screenshot-03.webp',
-          alt: 'Captura de Beyt Logística: gestión de conductores',
-          caption: 'Gestión de conductores',
-        },
-      ],
+      screenshots: [],
       modules: [
         {
           title: 'Flota',

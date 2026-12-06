@@ -91,7 +91,7 @@ export const saasSchema = z.object({
         name: text,
         description: text,
         sector: z.object({ tags: z.array(text.max(30)).min(1).max(8), tone }),
-        screenshots: z.array(screenshot).min(1).max(6),
+        screenshots: z.array(screenshot).max(6),
         modules: z.array(iconItem).min(2).max(8),
       }),
     )

@@ -51,10 +51,16 @@ cd frontend && npm run lint && npm run typecheck && npm run test
 
 Backend y frontend se despliegan por separado desde este mismo repositorio:
 
-- **Frontend**: un proyecto con la carpeta raíz `frontend/` (por ejemplo, Vercel), con las
-  variables de `frontend/.env.example`.
-- **Backend**: la API y el worker de Celery con las variables de `backend/.env.example`, más
-  PostgreSQL 16 y Redis. Antes de cada versión: `poetry run alembic upgrade head`.
+- **Frontend** (Vercel): Root Directory `frontend/`, con las variables de
+  `frontend/.env.example`. En Vercel son obligatorias: si falta alguna, el build falla.
+- **Backend**: la API (`uvicorn app.main:app --no-proxy-headers`) y el worker de Celery con las
+  variables de `backend/.env.example`, más PostgreSQL 16 y Redis. Antes de cada versión:
+  `poetry run alembic upgrade head`. Las capturas del catálogo se guardan en un bucket de
+  Cloudflare R2 (opcional: sin él no se suben capturas y la landing usa una portada genérica; ver
+  `backend/README.md`).
+- **Ambos**: `BFF_SHARED_SECRET` con el mismo valor (la IP real del navegador para el bloqueo de
+  login y la auditoría), y `CENTRAL_IMAGES_URL` del frontend igual a `IMAGES_PUBLIC_URL` del
+  backend.
 
 Los secretos nunca se versionan: solo los `.env.example`; los valores reales se cargan en cada
 proveedor.

@@ -21,7 +21,7 @@ const product: PublicProduct = {
   tags: ['Retail', 'Abarrotes'],
   accent: 'amber',
   highlights: [{ title: 'Inventario', description: 'Stock en línea.', icon: 'archive-box' }],
-  screenshots: [{ image_url: '/images/a.webp', alt: 'Captura', caption: null }],
+  screenshots: [{ image_url: 'https://images.test/catalog/a.webp', alt: 'Captura', caption: null }],
   show_plans: true,
   plans: [
     {
@@ -43,7 +43,7 @@ describe('catálogo de la central → landing', () => {
   it('mapea producto, tono, capturas, módulos y planes', () => {
     const solution = toSolution(product);
     expect(solution.sector).toEqual({ tags: ['Retail', 'Abarrotes'], tone: 'amber' });
-    expect(solution.screenshots[0]).toEqual({ src: '/images/a.webp', alt: 'Captura' });
+    expect(solution.screenshots[0]).toEqual({ src: 'https://images.test/catalog/a.webp', alt: 'Captura' });
     expect(solution.modules[0]?.title).toBe('Inventario');
     expect(solution.plans).toHaveLength(1);
   });

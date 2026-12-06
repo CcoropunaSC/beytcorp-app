@@ -1,15 +1,32 @@
 import type { NextConfig } from 'next';
+import { deployEnvProblems } from './src/lib/deploy-env';
 
 const isDev = process.env.NODE_ENV === 'development';
 
-/** Imágenes subidas a la central (capturas de los SaaS): CDN de R2 o, en desarrollo, la API. */
-const imagesUrl = new URL(process.env.CENTRAL_IMAGES_URL ?? 'http://localhost:8001/media');
-const imagesPattern = {
-  protocol: imagesUrl.protocol.replace(':', '') as 'http' | 'https',
-  hostname: imagesUrl.hostname,
-  port: imagesUrl.port,
-  pathname: `${imagesUrl.pathname.replace(/\/$/, '')}/**`,
-};
+// En Vercel (producción y previews) falta de configuración = build fallido, no un sitio con datos
+// de ejemplo o sin conexión a la central.
+if (process.env.VERCEL === '1') {
+  const problems = deployEnvProblems(process.env);
+  if (problems.length > 0) {
+    throw new Error(`Variables de entorno de Vercel incompletas:\n- ${problems.join('\n- ')}`);
+  }
+}
+
+/**
+ * Capturas de los SaaS subidas a la central: viven en el bucket público de Cloudflare R2. Next.js
+ * solo optimiza imágenes de ese origen. Sin la variable (desarrollo sin R2) no hay ninguno.
+ */
+const imagesUrl = process.env.CENTRAL_IMAGES_URL ? new URL(process.env.CENTRAL_IMAGES_URL) : null;
+const imagesPatterns = imagesUrl
+  ? [
+      {
+        protocol: 'https' as const,
+        hostname: imagesUrl.hostname,
+        port: imagesUrl.port,
+        pathname: `${imagesUrl.pathname.replace(/\/$/, '')}/**`,
+      },
+    ]
+  : [];
 
 /**
  * CSP acotada a los orígenes que usa el sitio. `'unsafe-inline'` en scripts es
@@ -20,7 +37,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https:${imagesUrl.protocol === 'http:' ? ` ${imagesUrl.origin}` : ''}`,
+  "img-src 'self' data: blob: https:",
   "font-src 'self'",
   "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com",
   "frame-ancestors 'none'",
@@ -41,13 +58,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [imagesPattern],
-    // Solo en desarrollo la central corre en localhost (IP local).
-    dangerouslyAllowLocalIP: isDev,
+    remotePatterns: imagesPatterns,
   },
   experimental: {
-    // Subida de capturas desde la consola (la central acepta hasta 8 MB por imagen).
-    serverActions: { bodySizeLimit: '9mb' },
+    // Subida de capturas desde la consola: hasta 4 MB por imagen (la consola reduce las más
+    // pesadas). Vercel corta los cuerpos de más de 4,5 MB, así que no se puede subir este límite.
+    serverActions: { bodySizeLimit: '4.5mb' },
     agentUpgrade: 'security',
   },
   turbopack: {

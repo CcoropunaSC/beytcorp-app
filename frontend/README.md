@@ -127,16 +127,16 @@ Si cambian las dimensiones de los logos, hay que actualizar `width` y `height` e
 
 Se reemplazan **manteniendo nombre de archivo y dimensiones**:
 
-| Archivo                                      | Tamaño    | Uso                                                                     |
-| -------------------------------------------- | --------- | ----------------------------------------------------------------------- |
-| `public/images/hero-dashboard.webp`          | 1200×800  | Visual del hero                                                         |
-| `public/images/saas/<id>/screenshot-0N.webp` | 1600×1000 | Capturas de cada solución SaaS (`<id>` = `id` en `src/content/saas.ts`) |
+| Archivo                             | Tamaño   | Uso             |
+| ----------------------------------- | -------- | --------------- |
+| `public/images/hero-dashboard.webp` | 1200×800 | Visual del hero |
 
 Los textos (`src/content/`) son una primera versión y deben revisarse antes del lanzamiento, en
 especial las respuestas de preguntas frecuentes (garantía, seguridad). Las soluciones SaaS (Beyt Retail,
 Beyt Salud, Beyt Logística), sus rubros y módulos son **ejemplos**: para añadir o cambiar una
-solución basta con editar `solutions` en `src/content/saas.ts` y colocar sus capturas en
-`public/images/saas/<id>/`.
+solución basta con editar `solutions` en `src/content/saas.ts`. Las capturas no viven en el
+repositorio: se suben desde la consola (`/admin/catalogo/<id>/contenido`) al bucket de R2 de la
+central; un SaaS sin capturas muestra `public/images/saas/generic-cover.webp` (1600×1000).
 `site.social` está vacío a propósito: el footer solo muestra redes cuando hay perfiles oficiales.
 
 ## Dependencias

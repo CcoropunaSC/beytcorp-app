@@ -32,6 +32,7 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
       method: 'POST',
       body: JSON.stringify(parsed.data),
       cache: 'no-store',
+      forwardClientIp: true,
     });
   } catch (error) {
     if (error instanceof CentralError) return { error: error.detail };

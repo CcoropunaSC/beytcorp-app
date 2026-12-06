@@ -1,8 +1,8 @@
-"""Almacenamiento de las imágenes del catálogo detrás de `ImageStorage` (portado de ferrexie).
+"""Almacenamiento de las imágenes del catálogo en Cloudflare R2 (portado de ferrexie).
 
-- `LocalImageStorage`: un directorio (desarrollo y pruebas); la API lo sirve en `/media` solo
-  fuera de producción.
-- `R2ImageStorage`: bucket PÚBLICO de Cloudflare R2 servido por un dominio con CDN.
+`R2ImageStorage`: bucket PÚBLICO de R2 servido por un dominio con CDN (`IMAGES_PUBLIC_URL`). No hay
+almacenamiento en disco: en la mayoría de proveedores el disco se borra en cada despliegue.
+Sin R2 configurado la API arranca igual y la subida responde 503.
 
 Las claves derivan del contenido (`catalog/{product_id}/{sha256}.{ext}`): la misma imagen no se
 guarda dos veces y un objeto nunca se sobrescribe con otro contenido, así la caché es inmutable.
@@ -11,18 +11,23 @@ guarda dos veces y un objeto nunca se sobrescribe con otro contenido, así la ca
 import asyncio
 import base64
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Protocol
 from uuid import UUID
 
 from app.core.config import Settings, get_settings
+from app.core.errors import AppError
 
 CACHE_CONTROL = "public, max-age=31536000, immutable"
-MEDIA_PATH = "/media"
 
 
 class StorageError(Exception):
     """Falla del almacenamiento (red, permisos)."""
+
+
+class StorageNotConfiguredError(AppError):
+    status = 503
+    code = "storage_not_configured"
+    title = "Almacenamiento no configurado"
 
 
 class ImageStorage(Protocol):
@@ -35,27 +40,6 @@ def image_key(product_id: UUID, sha256: str, extension: str) -> str:
 
 def public_url(base_url: str, key: str) -> str:
     return f"{base_url.rstrip('/')}/{key}"
-
-
-class LocalImageStorage:
-    def __init__(self, root: Path) -> None:
-        self._root = root.resolve()
-
-    def _write(self, key: str, data: bytes) -> None:
-        path = (self._root / key).resolve()
-        if not path.is_relative_to(self._root):  # la clave nunca sale del directorio raíz
-            raise StorageError("Clave de archivo no válida")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with path.open("xb") as handle:  # "x": no sobrescribe
-                handle.write(data)
-        except FileExistsError:
-            return  # misma clave = mismo contenido
-        except OSError as exc:
-            raise StorageError("No se pudo guardar el archivo") from exc
-
-    async def put(self, key: str, data: bytes, content_type: str, sha256: str) -> None:
-        await asyncio.to_thread(self._write, key, data)
 
 
 class R2ImageStorage:
@@ -114,12 +98,16 @@ class R2ImageStorage:
 
 
 def build_image_storage(settings: Settings) -> ImageStorage:
-    if settings.IMAGE_STORAGE == "r2":
-        return R2ImageStorage.from_settings(settings)
-    return LocalImageStorage(Path(settings.IMAGE_STORAGE_DIR))
+    if not settings.r2_configured:
+        raise StorageNotConfiguredError(
+            "La subida de imágenes no está configurada: la central necesita las variables de "
+            "Cloudflare R2 (R2_* e IMAGES_PUBLIC_URL)."
+        )
+    return R2ImageStorage.from_settings(settings)
 
 
 @lru_cache
 def get_image_storage() -> ImageStorage:
-    """Dependencia de FastAPI; las pruebas pueden sustituirla."""
+    """Dependencia de FastAPI; las pruebas la sustituyen. Sin R2 lanza el error en cada petición
+    (`lru_cache` no guarda excepciones)."""
     return build_image_storage(get_settings())

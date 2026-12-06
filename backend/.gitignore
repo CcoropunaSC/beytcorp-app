@@ -27,5 +27,3 @@ coverage.xml
 celerybeat-schedule*
 celerybeat.pid
 
-# Imágenes del catálogo subidas en desarrollo (IMAGE_STORAGE=local)
-/media/

@@ -65,16 +65,13 @@ describe('contenido', () => {
     expect(text).not.toMatch(/clientes|proyectos/);
   });
 
-  it('cada solución SaaS tiene id único, tags, capturas y módulos', () => {
+  it('cada solución SaaS tiene id único, tags y módulos, sin capturas de ejemplo', () => {
     const ids = saas.solutions.map((solution) => solution.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const solution of saas.solutions) {
       expect(solution.sector.tags.length).toBeGreaterThan(0);
-      expect(solution.screenshots.length).toBeGreaterThan(0);
+      expect(solution.screenshots).toEqual([]);
       expect(solution.modules.length).toBeGreaterThanOrEqual(2);
-      for (const shot of solution.screenshots) {
-        expect(shot.src.startsWith(`/images/saas/${solution.id}/`)).toBe(true);
-      }
     }
   });
 });

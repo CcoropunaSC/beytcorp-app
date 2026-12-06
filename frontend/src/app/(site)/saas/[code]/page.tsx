@@ -8,6 +8,7 @@ import { SaasSolutionDetail } from '@/components/sections/saas/SaasSolutionDetai
 import { ShareLinkButton } from '@/components/sections/saas/ShareLinkButton';
 import { saas } from '@/content/saas';
 import { site } from '@/content/site';
+import { coverScreenshots } from '@/features/catalog/cover';
 import { toSolution } from '@/features/catalog/to-solution';
 import { getPublicProduct } from '@/lib/central/catalog';
 import { ROUTES } from '@/lib/constants';
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { code } = await params;
   const solution = await loadSolution(code);
   const path = `${ROUTES.saas}/${solution.id}`;
-  const image = solution.screenshots[0];
+  const image = coverScreenshots(solution.name, solution.screenshots)[0];
   const title = `${solution.name}: ${solution.sector.tags.join(', ')}`;
   return {
     title,

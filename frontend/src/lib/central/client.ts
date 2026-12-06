@@ -1,6 +1,6 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
-import { centralApiUrl } from './config';
+import { centralApiUrl, clientIpHeaders } from './config';
 import { CentralError, toCentralError } from './errors';
 import { accessToken } from './session';
 
@@ -32,7 +32,10 @@ function buildUrl(path: string, query?: Query): string {
 export async function central<T>(path: string, request: CentralRequest = {}): Promise<T> {
   const token = await accessToken();
   if (!token) redirect('/ingresar');
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  const headers: Record<string, string> = {
+    ...(await clientIpHeaders()),
+    Authorization: `Bearer ${token}`,
+  };
   const multipart = request.body instanceof FormData;
   if (request.body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
   if (request.idempotencyKey) headers['Idempotency-Key'] = request.idempotencyKey;
@@ -52,14 +55,25 @@ export async function central<T>(path: string, request: CentralRequest = {}): Pr
   return (await response.json()) as T;
 }
 
-/** Llamada sin sesión (login, refresco, catálogo público). */
+/**
+ * Llamada sin sesión (login, refresco, catálogo público). `forwardClientIp` envía la IP del
+ * navegador (el login la necesita para su bloqueo por IP); solo dentro de una petición de usuario.
+ */
 export async function centralPublic<T>(
   path: string,
-  init: RequestInit & { query?: Query } = {},
+  {
+    query,
+    forwardClientIp,
+    ...init
+  }: RequestInit & { query?: Query; forwardClientIp?: boolean } = {},
 ): Promise<T> {
-  const response = await fetch(buildUrl(path, init.query), {
+  const response = await fetch(buildUrl(path, query), {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(forwardClientIp ? await clientIpHeaders() : {}),
+      ...(init.headers ?? {}),
+    },
   });
   if (!response.ok) throw await toCentralError(response);
   return (await response.json()) as T;

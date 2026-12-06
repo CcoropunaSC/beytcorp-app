@@ -72,7 +72,17 @@ El monto siempre lo fija la central (el cotizado). `commerce.payments.record_gat
 
 ## Imágenes del catálogo
 
-Las capturas se suben desde la consola (`POST /admin/products/{id}/images`). Pillow verifica el formato por el contenido (JPG, PNG o WEBP), reduce a 2400 px, quita metadatos y la guarda con una clave derivada de su contenido. En desarrollo se guardan en `IMAGE_STORAGE_DIR` y la API las sirve en `/media`; en producción, en un bucket público de R2 (`IMAGE_STORAGE=r2`). El frontend necesita `CENTRAL_IMAGES_URL` con el mismo valor que `IMAGES_PUBLIC_URL`.
+Las capturas se suben desde la consola (`POST /admin/products/{id}/images`). Pillow verifica el formato por el contenido (JPG, PNG o WEBP), reduce a 2400 px, quita metadatos y la guarda con una clave derivada de su contenido en un bucket público de Cloudflare R2, servido por su dominio con caché inmutable. No hay almacenamiento en disco: en la mayoría de proveedores el disco se borra en cada despliegue.
+
+Configuración (`R2_*` e `IMAGES_PUBLIC_URL`, todas juntas; a medias la API no arranca): opcional, también en producción. Sin ella la subida responde 503 y el resto funciona; la landing muestra una portada genérica (`frontend/public/images/saas/generic-cover.webp`) a los SaaS sin capturas. El frontend necesita `CENTRAL_IMAGES_URL` con el mismo valor que `IMAGES_PUBLIC_URL`.
+
+Para crear el bucket: en Cloudflare, **R2 → Create bucket**; en **Settings → Public access** conecta un dominio propio (p. ej. `images.beytcorp.com`; la URL `r2.dev` solo sirve para pruebas, Cloudflare la limita); en **Manage R2 API Tokens** crea un token con *Object Read & Write* solo sobre ese bucket (da `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`). `R2_ACCOUNT_ID` es el id de la cuenta.
+
+La subida acepta hasta 4 MB (`IMAGE_MAX_UPLOAD_BYTES`): Vercel rechaza cuerpos de más de 4,5 MB, y la consola reduce en el navegador las imágenes más grandes antes de enviarlas.
+
+## IP real del cliente
+
+La API ve la IP del servidor de Next.js, no la del navegador. Para que el bloqueo por IP del login y la auditoría usen la IP real, el frontend envía la IP del navegador en `X-Client-IP` junto con `BFF_SHARED_SECRET` (el mismo valor en ambos lados; obligatorio en producción). Detalle en `app/core/proxy.py`. La API debe ejecutarse sin su propia corrección de encabezados: `uvicorn app.main:app --no-proxy-headers`.
 
 ## Pruebas
 

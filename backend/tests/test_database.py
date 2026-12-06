@@ -96,3 +96,16 @@ async def test_audit_log_is_written_without_secrets(
         uuid.UUID(tenancy["id"]),
     )
     assert "Clave" not in raw and "password" not in raw
+
+
+async def test_screenshots_only_accept_https(
+    owner_conn: asyncpg.Connection, product: ProductFixture
+) -> None:
+    insert = (
+        "INSERT INTO catalog.product_screenshots (product_id, image_url, alt) "
+        "VALUES ($1, $2, 'Captura')"
+    )
+    await owner_conn.execute(insert, product.id, "https://images.test/catalog/a.jpg")
+    for url in ("/images/saas/ejemplo/screenshot-01.webp", "http://localhost:8001/media/a.jpg"):
+        with pytest.raises(asyncpg.CheckViolationError, match="product_screenshots_url_chk"):
+            await owner_conn.execute(insert, product.id, url)

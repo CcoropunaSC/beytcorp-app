@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge/Badge';
 import { Button } from '@/components/ui/button/Button';
 import { WhatsAppIcon } from '@/components/ui/whatsapp/WhatsAppIcon';
+import { coverScreenshots } from '@/features/catalog/cover';
 import { quoteMessage } from '@/features/catalog/plan-compare';
 import { whatsappLink } from '@/lib/contact';
 import type { SaasSolution } from '@/types/content';
@@ -83,13 +84,7 @@ export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolu
     <article className="flex flex-col gap-10">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
         <div className="lg:col-span-7">
-          {screenshots.length > 0 ? (
-            <ScreenshotViewer screenshots={screenshots} />
-          ) : (
-            <div className="flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-2 p-8 text-center">
-              <p className="text-sm text-body">Pronto verás aquí capturas de {name}.</p>
-            </div>
-          )}
+          <ScreenshotViewer screenshots={coverScreenshots(name, screenshots)} />
         </div>
         <SolutionInfo solution={solution} actions={actions} />
       </div>

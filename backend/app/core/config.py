@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     CORS_ORIGINS: Annotated[list[str], NoDecode] = []
     # Proxies de confianza (IPs o redes CIDR): solo a ellos se les cree X-Forwarded-For.
     TRUSTED_PROXIES: Annotated[list[str], NoDecode] = []
+    # Secreto compartido con el BFF de Next.js: con él, la API acepta la IP del navegador que el
+    # BFF envía en X-Client-IP (app/core/proxy.py). Obligatorio en producción.
+    BFF_SHARED_SECRET: SecretStr = SecretStr("")
 
     # Colas: proceso diario de vigencias (Celery beat).
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -87,17 +90,16 @@ class Settings(BaseSettings):
     # BC-23: días (calendario, Lima) tras registrar un periodo en los que aún se puede anular.
     VOID_WINDOW_DAYS: int = Field(default=3, ge=0, le=30)
 
-    # Imágenes del catálogo (capturas de cada SaaS en la landing).
-    # local: un directorio que la API sirve en /media (solo fuera de producción).
-    # r2: bucket público de Cloudflare R2 servido por su dominio (CDN).
-    IMAGE_STORAGE: Literal["local", "r2"] = "local"
-    IMAGE_STORAGE_DIR: str = "/tmp/beytcorp-media"  # noqa: S108 - solo desarrollo y pruebas
-    IMAGES_PUBLIC_URL: str = "http://localhost:8001/media"
+    # Imágenes del catálogo (capturas de cada SaaS en la landing): siempre en un bucket público de
+    # Cloudflare R2 servido por su dominio (CDN). Opcional: sin R2 la API arranca y solo la subida
+    # de capturas responde 503 (la landing muestra una portada genérica a los SaaS sin capturas).
+    IMAGES_PUBLIC_URL: str = ""
     R2_ACCOUNT_ID: str = ""
     R2_IMAGES_BUCKET: str = ""
     R2_ACCESS_KEY_ID: str = ""
     R2_SECRET_ACCESS_KEY: SecretStr = SecretStr("")
-    IMAGE_MAX_UPLOAD_BYTES: int = Field(default=8_388_608, ge=1024, le=20_971_520)
+    # 4 MB: Vercel rechaza cuerpos de más de 4,5 MB (la consola reduce antes las más grandes).
+    IMAGE_MAX_UPLOAD_BYTES: int = Field(default=4_194_304, ge=1024, le=20_971_520)
     IMAGE_MAX_PIXELS: int = Field(default=40_000_000, ge=1_000_000, le=200_000_000)
     IMAGE_MAX_SIDE_PX: int = Field(default=2400, ge=400, le=4000)
     IMAGE_JPEG_QUALITY: int = Field(default=85, ge=60, le=95)
@@ -140,22 +142,37 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_image_storage(self) -> Self:
-        if self.IMAGE_STORAGE == "r2":
-            required = (
-                self.R2_ACCOUNT_ID,
-                self.R2_IMAGES_BUCKET,
-                self.R2_ACCESS_KEY_ID,
-                self.R2_SECRET_ACCESS_KEY.get_secret_value(),
+        values = self._r2_values()
+        missing = [name for name, value in values.items() if not value]
+        if missing and len(missing) < len(values):  # a medias: casi seguro un olvido
+            raise ValueError(
+                "Las imágenes se guardan en Cloudflare R2: falta " + ", ".join(missing)
             )
-            if not all(required):
-                raise ValueError(
-                    "IMAGE_STORAGE=r2 exige R2_ACCOUNT_ID, R2_IMAGES_BUCKET, R2_ACCESS_KEY_ID "
-                    "y R2_SECRET_ACCESS_KEY"
-                )
-        elif self.is_production:
-            raise ValueError("En producción las imágenes se guardan en R2 (IMAGE_STORAGE=r2)")
-        if self.is_production and not self.IMAGES_PUBLIC_URL.startswith("https://"):
-            raise ValueError("IMAGES_PUBLIC_URL debe ser https:// en producción")
+        if self.IMAGES_PUBLIC_URL and not self.IMAGES_PUBLIC_URL.startswith("https://"):
+            raise ValueError("IMAGES_PUBLIC_URL debe ser https:// (el dominio público del bucket)")
+        return self
+
+    def _r2_values(self) -> dict[str, str]:
+        return {
+            "IMAGES_PUBLIC_URL": self.IMAGES_PUBLIC_URL,
+            "R2_ACCOUNT_ID": self.R2_ACCOUNT_ID,
+            "R2_IMAGES_BUCKET": self.R2_IMAGES_BUCKET,
+            "R2_ACCESS_KEY_ID": self.R2_ACCESS_KEY_ID,
+            "R2_SECRET_ACCESS_KEY": self.R2_SECRET_ACCESS_KEY.get_secret_value(),
+        }
+
+    @property
+    def r2_configured(self) -> bool:
+        """R2 completo: la validación garantiza que es todo o nada."""
+        return all(self._r2_values().values())
+
+    @model_validator(mode="after")
+    def _validate_bff_secret(self) -> Self:
+        secret = self.BFF_SHARED_SECRET.get_secret_value()
+        if secret and len(secret) < 32:
+            raise ValueError("BFF_SHARED_SECRET debe tener al menos 32 caracteres")
+        if self.is_production and not secret:
+            raise ValueError("En producción BFF_SHARED_SECRET es obligatorio")
         return self
 
     def encryption_keys(self) -> dict[int, bytes]:

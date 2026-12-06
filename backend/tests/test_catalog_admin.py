@@ -6,7 +6,7 @@ import asyncpg
 from httpx import AsyncClient
 from PIL import Image
 
-from tests.conftest import ProductFixture, create_customer
+from tests.conftest import IMAGES_URL, MemoryImageStorage, ProductFixture, create_customer
 
 PRODUCTS = "/api/v1/admin/products"
 
@@ -18,18 +18,21 @@ def _image(fmt: str = "PNG", size: tuple[int, int] = (64, 40), alpha: bool = Fal
     return buffer.getvalue()
 
 
-async def test_upload_image_normalizes_and_serves(
-    client: AsyncClient, owner: dict[str, str], product: ProductFixture
+async def test_upload_image_normalizes_and_stores(
+    client: AsyncClient,
+    owner: dict[str, str],
+    product: ProductFixture,
+    image_storage: MemoryImageStorage,
 ) -> None:
     files = {"file": ("captura.png", _image(), "image/png")}
     uploaded = await client.post(f"{PRODUCTS}/{product.id}/images", headers=owner, files=files)
     assert uploaded.status_code == 201, uploaded.text
     body = uploaded.json()
-    assert body["url"].startswith("http://testserver/media/catalog/")
+    assert body["url"].startswith(f"{IMAGES_URL}/catalog/{product.id}/")
     assert body["url"].endswith(".jpg")  # sin transparencia: JPEG
     assert (body["width"], body["height"]) == (64, 40)
-    served = await client.get(body["url"].removeprefix("http://testserver"))
-    assert served.status_code == 200 and served.content[:3] == b"\xff\xd8\xff"
+    data, content_type = image_storage.objects[body["url"].removeprefix(f"{IMAGES_URL}/")]
+    assert content_type == "image/jpeg" and data[:3] == b"\xff\xd8\xff"
     # Misma imagen, misma URL: no se duplica.
     again = await client.post(f"{PRODUCTS}/{product.id}/images", headers=owner, files=files)
     assert again.json()["url"] == body["url"]
@@ -85,9 +88,10 @@ async def test_content_accepts_uploaded_and_https_images_only(
     ]
     public = (await client.get(f"/api/v1/public/products/{product.code}")).json()
     assert public["screenshots"][0]["image_url"] == url
-    content["screenshots"] = [{"image_url": "http://otro.com/a.png", "alt": "x"}]
-    rejected = await client.put(f"{PRODUCTS}/{product.id}/content", headers=owner, json=content)
-    assert rejected.status_code == 422
+    for bad in ("http://otro.com/a.png", "/images/saas/ejemplo/screenshot-01.webp"):
+        content["screenshots"] = [{"image_url": bad, "alt": "x"}]
+        rejected = await client.put(f"{PRODUCTS}/{product.id}/content", headers=owner, json=content)
+        assert rejected.status_code == 422, bad
 
 
 async def test_staff_has_only_owner_role(owner_conn: asyncpg.Connection) -> None:

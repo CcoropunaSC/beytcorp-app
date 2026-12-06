@@ -16,7 +16,6 @@ from app.audit.service import SYSTEM
 from app.catalog.models import (
     Product,
     ProductHighlight,
-    ProductScreenshot,
     ProductStatus,
 )
 from app.commerce.models import BillingCycle
@@ -67,7 +66,6 @@ PRODUCTS: list[dict[str, Any]] = [
             ("Facturación SUNAT", "Boletas, facturas y notas electrónicas.", "receipt-percent"),
             ("Reportes", "Ventas, márgenes y cuentas por cobrar.", "chart-pie"),
         ],
-        "screenshots": [],
     },
     {
         "code": "beyt-retail",
@@ -81,11 +79,6 @@ PRODUCTS: list[dict[str, Any]] = [
             ("Punto de venta", "Ventas y cierres de caja sincronizados.", "shopping-cart"),
             ("Reposición", "Sugerencias de compra según rotación.", "bell-alert"),
             ("Tablero comercial", "Ventas, márgenes y productos más vendidos.", "chart-pie"),
-        ],
-        "screenshots": [
-            ("panel comercial", "Panel comercial"),
-            ("inventario por tienda", "Inventario por tienda"),
-            ("reposición automática", "Reposición automática"),
         ],
     },
     {
@@ -101,11 +94,6 @@ PRODUCTS: list[dict[str, Any]] = [
             ("Facturación", "Comprobantes y pagos vinculados a cada atención.", "receipt-percent"),
             ("Indicadores", "Ocupación, ausentismo e ingresos por periodo.", "document-chart-bar"),
         ],
-        "screenshots": [
-            ("agenda de citas", "Agenda de citas"),
-            ("ficha del paciente", "Ficha del paciente"),
-            ("indicadores de atención", "Indicadores de atención"),
-        ],
     },
     {
         "code": "beyt-logistica",
@@ -118,11 +106,6 @@ PRODUCTS: list[dict[str, Any]] = [
             ("Rutas", "Planificación de recorridos y paradas.", "map"),
             ("Entregas", "Confirmación y evidencia de cada pedido.", "clipboard-document-check"),
             ("Conductores", "Turnos, asignaciones y desempeño.", "user-group"),
-        ],
-        "screenshots": [
-            ("seguimiento de flota", "Seguimiento de flota"),
-            ("planificación de rutas", "Planificación de rutas"),
-            ("gestión de conductores", "Gestión de conductores"),
         ],
     },
 ]
@@ -144,15 +127,7 @@ def _product(data: dict[str, Any], order: int) -> Product:
         ProductHighlight(title=t, description=d, icon=i, sort_order=n)
         for n, (t, d, i) in enumerate(data["highlights"])
     ]
-    product.screenshots = [
-        ProductScreenshot(
-            image_url=f"/images/saas/{data['code']}/screenshot-{n + 1:02d}.webp",
-            alt=f"Captura de {data['name']}: {alt}",
-            caption=caption,
-            sort_order=n,
-        )
-        for n, (alt, caption) in enumerate(data["screenshots"])
-    ]
+    # Sin capturas: se suben a R2 desde la consola; la landing muestra una portada genérica.
     return product
 
 

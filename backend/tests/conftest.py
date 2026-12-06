@@ -12,7 +12,6 @@ fija el fixture `database`.
 import base64
 import os
 import secrets
-import tempfile
 import uuid
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
@@ -39,6 +38,17 @@ STAFF_ROLE, STAFF_PASSWORD = "beytcorp_staff", "staff_test_pw"
 DB_NAME = "beytcorp"
 TEST_ENCRYPTION_KEY = base64.b64encode(bytes(range(32))).decode()
 PASSWORD = "ClaveSegura123"
+IMAGES_URL = "https://images.test"
+
+
+class MemoryImageStorage:
+    """Sustituto de R2 en las pruebas: guarda los objetos en memoria por clave."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, tuple[bytes, str]] = {}
+
+    async def put(self, key: str, data: bytes, content_type: str, sha256: str) -> None:
+        self.objects.setdefault(key, (data, content_type))
 
 
 @dataclass(frozen=True)
@@ -88,9 +98,12 @@ def database() -> Iterator[DatabaseUrls]:
                 "CREDENTIALS_ENCRYPTION_KEY": TEST_ENCRYPTION_KEY,
                 "CREDENTIALS_ENCRYPTION_KEY_VERSION": "1",
                 "CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS": "",
-                "IMAGE_STORAGE": "local",
-                "IMAGE_STORAGE_DIR": tempfile.mkdtemp(prefix="beytcorp-media-"),
-                "IMAGES_PUBLIC_URL": "http://testserver/media",
+                # R2 de mentira: las pruebas sustituyen el almacenamiento por `MemoryImageStorage`.
+                "IMAGES_PUBLIC_URL": IMAGES_URL,
+                "R2_ACCOUNT_ID": "test-account",
+                "R2_IMAGES_BUCKET": "test-bucket",
+                "R2_ACCESS_KEY_ID": "test-key",
+                "R2_SECRET_ACCESS_KEY": "test-secret",
             }
         )
         from app.catalog.image_storage import get_image_storage
@@ -135,10 +148,18 @@ async def make_client(app: object) -> AsyncClient:
 
 
 @pytest.fixture(scope="session")
-def api(database: DatabaseUrls) -> "FastAPI":
+def image_storage() -> MemoryImageStorage:
+    return MemoryImageStorage()
+
+
+@pytest.fixture(scope="session")
+def api(database: DatabaseUrls, image_storage: MemoryImageStorage) -> "FastAPI":
+    from app.catalog.image_storage import get_image_storage
     from app.main import create_app
 
-    return create_app()
+    app = create_app()
+    app.dependency_overrides[get_image_storage] = lambda: image_storage
+    return app
 
 
 @pytest.fixture

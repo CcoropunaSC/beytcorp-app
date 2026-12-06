@@ -3,15 +3,12 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.api import health
 from app.api.v1.router import api_router
-from app.catalog.image_storage import MEDIA_PATH
 from app.core.config import Settings, get_settings
 from app.core.database import dispose_engine
 from app.core.errors import register_exception_handlers
@@ -59,20 +56,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             expose_headers=["X-Request-ID", REPLAYED_HEADER],
         )
     app.add_middleware(RequestContextMiddleware)
-    install_proxy_headers(app, settings.TRUSTED_PROXIES)
+    install_proxy_headers(
+        app, settings.TRUSTED_PROXIES, settings.BFF_SHARED_SECRET.get_secret_value()
+    )
     app.include_router(health.router)
     app.include_router(api_router, prefix=API_PREFIX)
-    _mount_local_media(app, settings)
     return app
-
-
-def _mount_local_media(app: FastAPI, settings: Settings) -> None:
-    """Imágenes del catálogo en desarrollo y pruebas. En producción las sirve el CDN de R2."""
-    if settings.IMAGE_STORAGE != "local" or settings.is_production:
-        return
-    directory = Path(settings.IMAGE_STORAGE_DIR)
-    directory.mkdir(parents=True, exist_ok=True)
-    app.mount(MEDIA_PATH, StaticFiles(directory=directory), name="media")
 
 
 app = create_app()

@@ -16,7 +16,6 @@ from pydantic import (
 
 from app.catalog.models import ProductStatus
 from app.commerce.models import BillingCycle
-from app.core.config import get_settings
 from app.customers.models import TaxIdType
 from app.shared.schemas import PatchModel
 
@@ -68,11 +67,11 @@ Url = Annotated[
 
 
 def _image_origin(url: str) -> str:
-    """https://, una ruta del sitio (`/…`) o una imagen subida a la central (IMAGES_PUBLIC_URL,
-    que fuera de producción puede ser http://localhost)."""
-    if url.startswith(("https://", "/")) or url.startswith(get_settings().IMAGES_PUBLIC_URL):
+    """Solo https://: las capturas se suben a R2 desde la consola. Rutas del sitio (`/…`) o
+    http:// no se aceptan (eran imágenes de ejemplo o de desarrollo)."""
+    if url.startswith("https://"):
         return url
-    raise ValueError("La imagen debe ser https:// o subida a la central")
+    raise ValueError("La imagen debe subirse desde la consola (URL https://)")
 
 
 ImageUrl = Annotated[

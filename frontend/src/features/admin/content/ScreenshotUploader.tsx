@@ -2,21 +2,33 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { uploadImageAction } from '../catalog-edit-actions';
+import { ImageTooLargeError, prepareImage } from './prepare-image';
 
 function useUpload(productId: string, onUploaded: (url: string, fileName: string) => void) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const upload = (file: File) => {
-    const form = new FormData();
-    form.append('product_id', productId);
-    form.append('file', file);
     setError(undefined);
     startTransition(async () => {
+      if (input.current) input.current.value = '';
+      let prepared: File;
+      try {
+        prepared = await prepareImage(file);
+      } catch (failure) {
+        setError(
+          failure instanceof ImageTooLargeError
+            ? failure.message
+            : 'No se pudo leer la imagen. Prueba con otro archivo JPG, PNG o WEBP.',
+        );
+        return;
+      }
+      const form = new FormData();
+      form.append('product_id', productId);
+      form.append('file', prepared);
       const result = await uploadImageAction(form);
       if (result.url) onUploaded(result.url, file.name);
       else setError(result.error ?? 'No se pudo subir la imagen.');
-      if (input.current) input.current.value = '';
     });
   };
   return { input, error, pending, upload };
@@ -34,7 +46,7 @@ export function ScreenshotUploader({
   return (
     <div className="flex flex-col gap-2">
       <label className="inline-flex cursor-pointer items-center gap-3 self-start rounded-lg border border-dashed border-line-strong px-4 py-2 text-sm text-ink focus-within:ring-2 focus-within:ring-brand">
-        {pending ? 'Subiendo…' : 'Subir captura (JPG, PNG o WEBP, hasta 8 MB)'}
+        {pending ? 'Subiendo…' : 'Subir captura (JPG, PNG o WEBP; las de más de 4 MB se reducen)'}
         <input
           ref={input}
           type="file"
