@@ -39,6 +39,7 @@ DB_NAME = "beytcorp"
 TEST_ENCRYPTION_KEY = base64.b64encode(bytes(range(32))).decode()
 PASSWORD = "ClaveSegura123"
 IMAGES_URL = "https://images.test"
+CRON_SECRET = "cron-secret-for-tests"
 
 
 class MemoryImageStorage:
@@ -95,6 +96,7 @@ def database() -> Iterator[DatabaseUrls]:
                 "APP_DB_ROLE": APP_ROLE,
                 "STAFF_DB_ROLE": STAFF_ROLE,
                 "JWT_SECRET_KEY": "test-secret-key-with-at-least-32-characters",
+                "CRON_SECRET": CRON_SECRET,
                 "CREDENTIALS_ENCRYPTION_KEY": TEST_ENCRYPTION_KEY,
                 "CREDENTIALS_ENCRYPTION_KEY_VERSION": "1",
                 "CREDENTIALS_ENCRYPTION_PREVIOUS_KEYS": "",

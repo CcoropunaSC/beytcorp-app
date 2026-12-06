@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     DB_MAX_OVERFLOW: int = Field(default=10, ge=0)
     DB_POOL_PRE_PING: bool = True
     DB_ECHO: bool = False
+    # Sin pool de conexiones: cada petición abre y cierra las suyas. Necesario en Vercel (funciones
+    # sin servidor), donde una conexión no debe sobrevivir entre invocaciones.
+    DB_NULL_POOL: bool = False
     # Rol del staff, la integración y los procesos: BYPASSRLS; cada cambio se audita.
     STAFF_DATABASE_URL: SecretStr
 
@@ -75,8 +78,10 @@ class Settings(BaseSettings):
     # BFF envía en X-Client-IP (app/core/proxy.py). Obligatorio en producción.
     BFF_SHARED_SECRET: SecretStr = SecretStr("")
 
-    # Colas: proceso diario de vigencias (Celery beat).
-    REDIS_URL: str = "redis://localhost:6379/0"
+    # Proceso diario de vigencias: el cron de Vercel llama a /api/v1/internal/jobs/daily con
+    # `Authorization: Bearer <CRON_SECRET>`. Obligatorio en producción; vacío, el endpoint no existe
+    # (404) y el proceso se ejecuta a mano con `python -m app.jobs daily`.
+    CRON_SECRET: SecretStr = SecretStr("")
 
     # Cifrado AES-256-GCM de secretos (app/core/crypto.py). Hoy ningún dato lo usa; se conserva
     # para una futura pasarela de pagos. 32 bytes en base64; rotación con versiones anteriores.
@@ -165,6 +170,15 @@ class Settings(BaseSettings):
     def r2_configured(self) -> bool:
         """R2 completo: la validación garantiza que es todo o nada."""
         return all(self._r2_values().values())
+
+    @model_validator(mode="after")
+    def _validate_cron_secret(self) -> Self:
+        secret = self.CRON_SECRET.get_secret_value()
+        if secret and len(secret) < 16:
+            raise ValueError("CRON_SECRET debe tener al menos 16 caracteres")
+        if self.is_production and not secret:
+            raise ValueError("En producción CRON_SECRET es obligatorio")
+        return self
 
     @model_validator(mode="after")
     def _validate_bff_secret(self) -> Self:

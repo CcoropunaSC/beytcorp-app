@@ -1,4 +1,4 @@
-"""IP real del cliente detrás del BFF y validaciones de configuración para producción.
+"""Despliegue: IP real del cliente detrás del BFF y validaciones de configuración para producción.
 
 No usan la base de datos: una aplicación mínima con los middlewares de app/core/proxy.py y
 `Settings` construido sin leer backend/.env.
@@ -91,6 +91,7 @@ def _settings(**overrides: Any) -> Settings:
         "JWT_SECRET_KEY": "j" * 40,
         "CREDENTIALS_ENCRYPTION_KEY": base64.b64encode(bytes(range(32))).decode(),
         "BFF_SHARED_SECRET": SECRET,
+        "CRON_SECRET": "c" * 20,
         **R2,
     }
     values.update(overrides)
@@ -108,6 +109,8 @@ def test_production_with_r2_is_valid() -> None:
         ({"IMAGES_PUBLIC_URL": "http://images.beytcorp.com"}, "https://"),
         ({"BFF_SHARED_SECRET": ""}, "BFF_SHARED_SECRET es obligatorio"),
         ({"BFF_SHARED_SECRET": "corto"}, "al menos 32"),
+        ({"CRON_SECRET": ""}, "CRON_SECRET es obligatorio"),
+        ({"CRON_SECRET": "corto"}, "al menos 16"),
     ],
 )
 def test_production_rejects_invalid_config(overrides: dict[str, Any], message: str) -> None:
@@ -123,8 +126,19 @@ def test_starts_without_r2_but_upload_is_unavailable(environment: str) -> None:
         build_image_storage(settings)
 
 
-def test_development_starts_without_bff_secret() -> None:
-    assert _settings(ENVIRONMENT="development", BFF_SHARED_SECRET="").ENVIRONMENT == "development"
+def test_development_starts_without_bff_or_cron_secret() -> None:
+    settings = _settings(ENVIRONMENT="development", BFF_SHARED_SECRET="", CRON_SECRET="")
+    assert settings.ENVIRONMENT == "development"
+
+
+def test_null_pool_for_vercel(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sqlalchemy.pool import NullPool
+
+    from app.core import database
+
+    monkeypatch.setattr(database, "get_settings", lambda: _settings(DB_NULL_POOL=True))
+    engine = database._create_engine("postgresql+asyncpg://a:b@localhost/db", "test", 5)
+    assert isinstance(engine.pool, NullPool)
 
 
 @pytest.mark.parametrize("environment", ["production", "development"])

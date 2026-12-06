@@ -5,7 +5,7 @@ que gestiona clientes, catálogo, planes, suscripciones y pagos de los SaaS de B
 
 | Carpeta | Qué es | Stack | Detalle |
 | --- | --- | --- | --- |
-| [`backend/`](backend/README.md) | Central SaaS (API) | Python 3.12 · FastAPI · PostgreSQL 16 · Celery + Redis | `backend/README.md` |
+| [`backend/`](backend/README.md) | Central SaaS (API) | Python 3.12 · FastAPI · PostgreSQL 16 | `backend/README.md` |
 | [`frontend/`](frontend/README.md) | Landing, consola `/admin` y portal `/portal` | Next.js · TypeScript · Tailwind | `frontend/README.md` |
 | `.claude/docs/` | Arquitectura, reglas de negocio y contrato con los SaaS | Markdown | `central-saas.md`, `contracts/integration.md` |
 | `.claude/db/` | Esquema base de la base de datos (migración 0001) | SQL | `schema.sql` |
@@ -18,7 +18,7 @@ por su API, con su API key (`.claude/docs/contracts/integration.md`).
 Requisitos: Docker, Python 3.12 con Poetry y Node.js 20+.
 
 ```bash
-# Backend: base de datos y Redis en Docker; la API en local (http://localhost:8001)
+# Backend: base de datos en Docker; la API en local (http://localhost:8001)
 cd backend
 cp .env.example .env              # completa JWT_SECRET_KEY y CREDENTIALS_ENCRYPTION_KEY
 docker compose up -d
@@ -49,18 +49,9 @@ cd frontend && npm run lint && npm run typecheck && npm run test
 
 ## Despliegue
 
-Backend y frontend se despliegan por separado desde este mismo repositorio:
-
-- **Frontend** (Vercel): Root Directory `frontend/`, con las variables de
-  `frontend/.env.example`. En Vercel son obligatorias: si falta alguna, el build falla.
-- **Backend**: la API (`uvicorn app.main:app --no-proxy-headers`) y el worker de Celery con las
-  variables de `backend/.env.example`, más PostgreSQL 16 y Redis. Antes de cada versión:
-  `poetry run alembic upgrade head`. Las capturas del catálogo se guardan en un bucket de
-  Cloudflare R2 (opcional: sin él no se suben capturas y la landing usa una portada genérica; ver
-  `backend/README.md`).
-- **Ambos**: `BFF_SHARED_SECRET` con el mismo valor (la IP real del navegador para el bloqueo de
-  login y la auditoría), y `CENTRAL_IMAGES_URL` del frontend igual a `IMAGES_PUBLIC_URL` del
-  backend.
+Frontend y backend se despliegan como dos proyectos de Vercel (carpetas raíz `frontend/` y
+`backend/`), con PostgreSQL en Neon y, opcionalmente, las capturas en Cloudflare R2. Guía paso a
+paso, variables de cada proyecto y checklist: [`DESPLIEGUE.md`](DESPLIEGUE.md).
 
 Los secretos nunca se versionan: solo los `.env.example`; los valores reales se cargan en cada
 proveedor.

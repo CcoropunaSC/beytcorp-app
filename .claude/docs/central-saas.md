@@ -11,7 +11,7 @@ queda solo con sus módulos operativos y recibe su licencia de esta central (ver
 ## Stack
 
 Igual que ferrexie: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 async + asyncpg, Alembic,
-PostgreSQL 16, Celery + Redis (proceso diario), Argon2id y JWT.
+PostgreSQL 16, cron de Vercel (proceso diario), Argon2id y JWT.
 
 Fuente de verdad del modelo: `.claude/db/schema.sql` (línea base, migración 0001). Después de
 aplicarse en un entorno no se edita: cada cambio es una migración Alembic nueva.

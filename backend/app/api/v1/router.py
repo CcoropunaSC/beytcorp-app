@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.api import jobs
 from app.audit.router import router as audit_router
 from app.catalog.public_router import router as public_catalog_router
 from app.catalog.router import router as catalog_router
@@ -30,5 +31,6 @@ for router in (
     payments_router,
     audit_router,
     saas_router,
+    jobs.router,
 ):
     api_router.include_router(router)

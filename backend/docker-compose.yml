@@ -1,4 +1,4 @@
-# Servicios de desarrollo: PostgreSQL 16 y Redis. La API corre en local con Poetry.
+# Servicio de desarrollo: PostgreSQL 16. La API corre en local con Poetry.
 # Nombre propio: sin él, compose usa el del directorio ("backend") y choca con ferrexie.
 name: beytcorp-central
 services:
@@ -22,11 +22,6 @@ services:
       test: ["CMD-SHELL", "pg_isready -U beytcorp_owner -d beytcorp"]
       interval: 5s
       retries: 10
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "${REDIS_PORT:-6380}:6379"
 
 volumes:
   db-data:

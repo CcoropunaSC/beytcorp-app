@@ -1,4 +1,4 @@
-"""Procesos de la central. Se ejecutan con Celery beat (`app.worker`) o a mano:
+"""Procesos de la central. En Vercel los ejecuta su cron (`app/api/jobs.py`); a mano:
 
     poetry run python -m app.jobs daily      # vigencias (BC-19)
 

@@ -23,19 +23,26 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
 
 def _create_engine(url: str, application_name: str, pool_size: int) -> AsyncEngine:
     settings = get_settings()
+    connect_args = {"server_settings": {"application_name": application_name, "timezone": "UTC"}}
+    if settings.DB_NULL_POOL:
+        # Vercel: sin pool; cada petición abre su conexión y la cierra al terminar.
+        return create_async_engine(
+            url, echo=settings.DB_ECHO, poolclass=NullPool, connect_args=connect_args
+        )
     return create_async_engine(
         url,
         echo=settings.DB_ECHO,
         pool_size=pool_size,
         max_overflow=settings.DB_MAX_OVERFLOW,
         pool_pre_ping=settings.DB_POOL_PRE_PING,
-        connect_args={"server_settings": {"application_name": application_name, "timezone": "UTC"}},
+        connect_args=connect_args,
     )
 
 

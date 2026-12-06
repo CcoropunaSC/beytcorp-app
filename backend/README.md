@@ -8,7 +8,7 @@ Central SaaS de Beytcorp: clientes (empresas), catálogo de SaaS, planes y preci
 
 ## Stack
 
-FastAPI · Pydantic v2 · SQLAlchemy 2 async (asyncpg) · Alembic · PostgreSQL 16 con RLS · Celery + Redis · Argon2id + JWT con refresh rotativo.
+FastAPI · Pydantic v2 · SQLAlchemy 2 async (asyncpg) · Alembic · PostgreSQL 16 con RLS · Argon2id + JWT con refresh rotativo.
 
 ## Módulos (`app/`)
 
@@ -28,13 +28,12 @@ Dos roles de base de datos: `beytcorp_app` (sin BYPASSRLS: portal, catálogo pú
 
 ```bash
 cp .env.example .env            # completa JWT_SECRET_KEY y CREDENTIALS_ENCRYPTION_KEY
-docker compose up -d            # PostgreSQL :5433 y Redis :6380 (proyecto "beytcorp-central")
+docker compose up -d            # PostgreSQL :5433 (proyecto "beytcorp-central")
 poetry install
 poetry run alembic upgrade head
 poetry run python -m app.seeds.owner --email owner@beytcorp.com --name "Owner"
 poetry run python -m app.seeds.catalog   # opcional: Ferrexie y SaaS de ejemplo con planes
 poetry run uvicorn app.main:app --reload --port 8001
-poetry run celery -A app.worker worker --beat --loglevel=INFO
 ```
 
 Documentación interactiva: `http://localhost:8001/api/v1/docs` (no se publica en production).
@@ -56,9 +55,11 @@ La central no se conecta a ningún SaaS: cada SaaS consulta su licencia (`../.cl
 
 Después, el SaaS actualiza la licencia al iniciar sesión un usuario de la empresa y con **Sincronizar ahora**. Los límites de cada plan los define cada SaaS según el código del plan.
 
-## Procesos (Celery)
+## Procesos programados
 
-- Diario 00:10 (Lima): activa suscripciones programadas y marca las vencidas (BC-19). A mano: `poetry run python -m app.jobs daily`.
+- Diario (vigencias, BC-19): activa suscripciones programadas y marca las vencidas. Es idempotente.
+  - En Vercel lo ejecuta su cron (`vercel.json`) llamando a `GET /api/v1/internal/jobs/daily` con `Authorization: Bearer <CRON_SECRET>`, una vez al día entre las 00:00 y las 00:59 de Lima (en Hobby la hora es aproximada).
+  - A mano o en desarrollo: `poetry run python -m app.jobs daily`.
 
 ## Pagos
 
@@ -82,7 +83,7 @@ La subida acepta hasta 4 MB (`IMAGE_MAX_UPLOAD_BYTES`): Vercel rechaza cuerpos d
 
 ## IP real del cliente
 
-La API ve la IP del servidor de Next.js, no la del navegador. Para que el bloqueo por IP del login y la auditoría usen la IP real, el frontend envía la IP del navegador en `X-Client-IP` junto con `BFF_SHARED_SECRET` (el mismo valor en ambos lados; obligatorio en producción). Detalle en `app/core/proxy.py`. La API debe ejecutarse sin su propia corrección de encabezados: `uvicorn app.main:app --no-proxy-headers`.
+La API ve la IP del servidor de Next.js, no la del navegador. Para que el bloqueo por IP del login y la auditoría usen la IP real, el frontend envía la IP del navegador en `X-Client-IP` junto con `BFF_SHARED_SECRET` (el mismo valor en ambos lados; obligatorio en producción). Detalle en `app/core/proxy.py`. Fuera de Vercel, la API debe ejecutarse sin su propia corrección de encabezados: `uvicorn app.main:app --no-proxy-headers`.
 
 ## Pruebas
 
@@ -90,3 +91,7 @@ La API ve la IP del servidor de Next.js, no la del navegador. Para que el bloque
 poetry run pytest          # usa testcontainers (Docker); TESTCONTAINERS_RYUK_DISABLED=true ya viene en conftest
 poetry run ruff check . && poetry run mypy app
 ```
+
+## Despliegue
+
+En Vercel (función de Python, `vercel.json` y `[tool.vercel]` en `pyproject.toml`) con PostgreSQL en Neon: ver [`../DESPLIEGUE.md`](../DESPLIEGUE.md). En Vercel no hay pool de conexiones (`DB_NULL_POOL=true`) ni procesos permanentes: el proceso diario lo dispara el cron.

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["iad1"],
+  "functions": {
+    "app/main.py": {
+      "excludeFiles": "{tests/**,scripts/**,docker/**,alembic/**,alembic.ini,docker-compose.yml,**/__pycache__/**}"
+    }
+  },
+  "crons": [{ "path": "/api/v1/internal/jobs/daily", "schedule": "0 5 * * *" }]
+}
