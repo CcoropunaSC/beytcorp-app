@@ -24,6 +24,10 @@ dependencies = [
 [tool.poetry]
 package-mode = false
 
+# Vercel instala con uv: solo dependencias, sin empaquetar el proyecto (Poetry lo rechaza).
+[tool.uv]
+package = false
+
 # Vercel (proyecto con carpeta raíz backend/): función de Python con la app de FastAPI.
 [tool.vercel]
 entrypoint = "app.main:app"
