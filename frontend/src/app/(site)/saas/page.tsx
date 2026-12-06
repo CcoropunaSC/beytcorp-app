@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { SaasSection } from '@/components/sections/saas/SaasSection';
-import { saas } from '@/content/saas';
 import { toSolution } from '@/features/catalog/to-solution';
 import { getPublicCatalog } from '@/lib/central/catalog';
 
@@ -16,7 +15,6 @@ export const dynamic = 'force-dynamic';
 
 export default async function SaasPage() {
   const catalog = await getPublicCatalog();
-  // Sin respuesta de la central (o sin SaaS publicados), se muestra el contenido local.
-  const content = catalog?.length ? { ...saas, solutions: catalog.map(toSolution) } : saas;
-  return <SaasSection id="soluciones" content={content} standalone />;
+  // Solo SaaS de la central: sin publicados, o si no responde (`null`), la sección muestra un aviso.
+  return <SaasSection id="soluciones" solutions={catalog?.map(toSolution) ?? null} standalone />;
 }

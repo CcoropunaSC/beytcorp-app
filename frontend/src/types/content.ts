@@ -130,14 +130,6 @@ export interface SaasSolution {
   readonly showPlans?: boolean;
 }
 
-export interface SaasContent extends SectionIntro {
-  /** Título de los módulos en la tarjeta de `/saas` (destacados). */
-  readonly modulesTitle: string;
-  /** Título de la sección con todos los módulos en el detalle. */
-  readonly allModulesTitle: string;
-  readonly solutions: readonly SaasSolution[];
-}
-
 export interface ProcessStep {
   readonly id: string;
   readonly title: string;

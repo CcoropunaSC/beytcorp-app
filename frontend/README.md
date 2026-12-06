@@ -118,8 +118,9 @@ Isotipo del ciervo, sin texto. El nombre "Beytcorp" se muestra como texto junto 
 | `public/brand/logo-dark.png`  | 292×473 | Ciervo lavanda: reservado                                                 |
 | `public/brand/icon.png`       | 292×474 | Origen de la imagen OG y de `src/app/icon.png` / `src/app/apple-icon.png` |
 
-`src/app/icon.png` (512×512, transparente) y `src/app/apple-icon.png` (180×180, fondo negro de
-marca) son versiones cuadradas derivadas de `icon.png`. Si cambia el isotipo, hay que regenerarlas.
+`src/app/icon.png` (512×512, transparente), `src/app/apple-icon.png` (180×180, fondo negro de
+marca) y `src/app/favicon.ico` (16, 32 y 48 px) son versiones cuadradas derivadas de
+`public/brand/icon.png`. Si cambia el isotipo, hay que regenerarlas.
 Si cambian las dimensiones de los logos, hay que actualizar `width` y `height` en
 `src/content/site.ts`.
 
@@ -132,10 +133,11 @@ Se reemplazan **manteniendo nombre de archivo y dimensiones**:
 | `public/images/hero-dashboard.webp` | 1200×800 | Visual del hero |
 
 Los textos (`src/content/`) son una primera versión y deben revisarse antes del lanzamiento, en
-especial las respuestas de preguntas frecuentes (garantía, seguridad). Las soluciones SaaS (Beyt Retail,
-Beyt Salud, Beyt Logística), sus rubros y módulos son **ejemplos**: para añadir o cambiar una
-solución basta con editar `solutions` en `src/content/saas.ts`. Las capturas no viven en el
-repositorio: se suben desde la consola (`/admin/catalogo/<id>/contenido`) al bucket de R2 de la
+especial las respuestas de preguntas frecuentes (garantía, seguridad). Las soluciones SaaS **no
+están en el código**: `/saas` y `/saas/<código>` muestran solo los SaaS publicados desde la consola
+(catálogo de la central), también en desarrollo. Sin SaaS publicados, o si la central no responde,
+la página muestra un aviso (`SaasNotice`); sus textos fijos están en `src/features/catalog/copy.ts`.
+Las capturas se suben desde la consola (`/admin/catalogo/<id>/contenido`) al bucket de R2 de la
 central; un SaaS sin capturas muestra `public/images/saas/generic-cover.webp` (1600×1000).
 `site.social` está vacío a propósito: el footer solo muestra redes cuando hay perfiles oficiales.
 

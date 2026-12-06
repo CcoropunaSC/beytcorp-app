@@ -5,9 +5,10 @@ import { AuroraBackdrop } from '@/components/ui/aurora-backdrop/AuroraBackdrop';
 import { Card } from '@/components/ui/card/Card';
 import { Container } from '@/components/ui/container/Container';
 import { SaasSolutionDetail } from '@/components/sections/saas/SaasSolutionDetail';
+import { SaasNotice } from '@/components/sections/saas/SaasNotice';
 import { ShareLinkButton } from '@/components/sections/saas/ShareLinkButton';
-import { saas } from '@/content/saas';
 import { site } from '@/content/site';
+import { saasCopy } from '@/features/catalog/copy';
 import { coverScreenshots } from '@/features/catalog/cover';
 import { toSolution } from '@/features/catalog/to-solution';
 import { getPublicProduct } from '@/lib/central/catalog';
@@ -21,18 +22,17 @@ export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ code: string }> };
 
-/** El SaaS desde la central; si no responde, del contenido local; 404 si no existe. */
-async function loadSolution(code: string): Promise<SaasSolution> {
+/** El SaaS desde la central; `null` si la central no responde; 404 si no existe. */
+async function loadSolution(code: string): Promise<SaasSolution | null> {
   const product = await getPublicProduct(code);
   if (product === undefined) notFound();
-  const solution = product ? toSolution(product) : saas.solutions.find((s) => s.id === code);
-  if (!solution) notFound();
-  return solution;
+  return product ? toSolution(product) : null;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { code } = await params;
   const solution = await loadSolution(code);
+  if (!solution) return { title: saasCopy.eyebrow, robots: { index: false } };
   const path = `${ROUTES.saas}/${solution.id}`;
   const image = coverScreenshots(solution.name, solution.screenshots)[0];
   const title = `${solution.name}: ${solution.sector.tags.join(', ')}`;
@@ -64,6 +64,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function SaasProductPage({ params }: Params) {
   const { code } = await params;
   const solution = await loadSolution(code);
+  if (!solution) return <Unavailable />;
   const url = `${site.url}${ROUTES.saas}/${solution.id}`;
   return (
     <section
@@ -82,10 +83,27 @@ export default async function SaasProductPage({ params }: Params) {
         <Card className="p-5 sm:p-8 lg:p-10">
           <SaasSolutionDetail
             solution={solution}
-            modulesTitle={saas.allModulesTitle}
+            modulesTitle={saasCopy.allModulesTitle}
             actions={<ShareLinkButton url={url} title={solution.name} />}
           />
         </Card>
+      </Container>
+    </section>
+  );
+}
+
+/** La central no respondió: un aviso, nunca un SaaS de ejemplo. */
+function Unavailable() {
+  return (
+    <section className="relative isolate min-h-dvh overflow-hidden bg-canvas pt-32 pb-24 lg:pt-40 lg:pb-32">
+      <AuroraBackdrop intensity="strong" />
+      <Container>
+        <nav aria-label="Ruta" className="mb-6 text-sm text-body">
+          <Link href={ROUTES.saas} className="hover:text-ink hover:underline">
+            {saasCopy.eyebrow}
+          </Link>
+        </nav>
+        <SaasNotice kind="unavailable" />
       </Container>
     </section>
   );

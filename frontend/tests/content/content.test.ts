@@ -4,7 +4,6 @@ import { faq } from '@/content/faq';
 import { hero } from '@/content/hero';
 import { navigation } from '@/content/navigation';
 import { workProcess } from '@/content/process';
-import { saas } from '@/content/saas';
 import { services } from '@/content/services';
 import { site } from '@/content/site';
 import {
@@ -14,7 +13,6 @@ import {
   heroSchema,
   navigationSchema,
   processSchema,
-  saasSchema,
   servicesSchema,
   siteSchema,
 } from '@/lib/content-schema';
@@ -24,7 +22,6 @@ const cases = [
   ['navigation', navigationSchema, navigation],
   ['hero', heroSchema, hero],
   ['services', servicesSchema, services],
-  ['saas', saasSchema, saas],
   ['process', processSchema, workProcess],
   ['about', aboutSchema, about],
   ['faq', faqSchema, faq],
@@ -63,15 +60,5 @@ describe('contenido', () => {
   it('el hero no incluye cifras de clientes ni proyectos', () => {
     const text = JSON.stringify(hero).toLowerCase();
     expect(text).not.toMatch(/clientes|proyectos/);
-  });
-
-  it('cada solución SaaS tiene id único, tags y módulos, sin capturas de ejemplo', () => {
-    const ids = saas.solutions.map((solution) => solution.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const solution of saas.solutions) {
-      expect(solution.sector.tags.length).toBeGreaterThan(0);
-      expect(solution.screenshots).toEqual([]);
-      expect(solution.modules.length).toBeGreaterThanOrEqual(2);
-    }
   });
 });

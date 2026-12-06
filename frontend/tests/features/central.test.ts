@@ -43,7 +43,10 @@ describe('catálogo de la central → landing', () => {
   it('mapea producto, tono, capturas, módulos y planes', () => {
     const solution = toSolution(product);
     expect(solution.sector).toEqual({ tags: ['Retail', 'Abarrotes'], tone: 'amber' });
-    expect(solution.screenshots[0]).toEqual({ src: 'https://images.test/catalog/a.webp', alt: 'Captura' });
+    expect(solution.screenshots[0]).toEqual({
+      src: 'https://images.test/catalog/a.webp',
+      alt: 'Captura',
+    });
     expect(solution.modules[0]?.title).toBe('Inventario');
     expect(solution.plans).toHaveLength(1);
   });
