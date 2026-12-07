@@ -69,11 +69,7 @@ function SaasShowcase({ solutions, children }: SaasShowcaseProps) {
       <ul className="grid gap-5 lg:grid-cols-2">
         {solutions.map((solution) => (
           <li key={solution.id}>
-            <SaasSolutionCard
-              solution={solution}
-              modulesTitle={saasCopy.modulesTitle}
-              href={`${ROUTES.saas}/${solution.id}`}
-            />
+            <SaasSolutionCard solution={solution} href={`${ROUTES.saas}/${solution.id}`} />
           </li>
         ))}
       </ul>

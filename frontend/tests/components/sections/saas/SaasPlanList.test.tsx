@@ -95,7 +95,7 @@ describe('comparador de planes', () => {
     );
   });
 
-  it('la tarjeta de /saas muestra hasta 4 módulos y lleva al detalle completo', () => {
+  it('la tarjeta de /saas es sencilla: frase corta, sin módulos, y lleva al detalle', () => {
     const modules = ['Ventas', 'Caja', 'Inventario', 'Compras', 'Reportes', 'SUNAT'].map(
       (title) => ({
         title,
@@ -106,6 +106,7 @@ describe('comparador de planes', () => {
     const solution: SaasSolution = {
       id: 'ferrexie',
       name: 'Beyt POS',
+      tagline: 'Vende y factura',
       description: 'Comercios',
       sector: { tags: ['Retail'], tone: 'primary' },
       screenshots: [{ src: '/a.webp', alt: 'Captura' }],
@@ -113,11 +114,11 @@ describe('comparador de planes', () => {
       plans: [PLANS[0]!],
       showPlans: true,
     };
-    render(<SaasSolutionCard solution={solution} modulesTitle="Módulos" href="/saas/ferrexie" />);
+    render(<SaasSolutionCard solution={solution} href="/saas/ferrexie" />);
     expect(screen.getByRole('heading', { name: 'Beyt POS' })).toBeInTheDocument();
-    expect(screen.getByText('Compras')).toBeInTheDocument();
-    expect(screen.queryByText('Reportes')).not.toBeInTheDocument();
-    expect(screen.getByText('+2 módulos más, capturas y planes')).toBeInTheDocument();
+    expect(screen.getByText('Vende y factura')).toBeInTheDocument();
+    expect(screen.queryByText('Comercios')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ventas')).not.toBeInTheDocument();
     expect(screen.queryByText('Planes y precios')).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver detalle de Beyt POS' })).toHaveAttribute(
@@ -138,5 +139,23 @@ describe('beneficio con ayuda', () => {
     expect(screen.getByText('Usuarios')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByRole('tooltip')).toHaveTextContent('incluye admin');
+  });
+});
+
+describe('detalle de la solución', () => {
+  it('muestra la frase corta junto a las capturas y la descripción completa debajo', () => {
+    const solution: SaasSolution = {
+      id: 'beytpos',
+      name: 'Beyt POS',
+      tagline: 'Vende y factura',
+      description: 'Primer párrafo.\nSegundo párrafo.',
+      sector: { tags: ['Retail'], tone: 'primary' },
+      screenshots: [],
+      modules: [],
+      showPlans: false,
+    };
+    render(<SaasSolutionDetail solution={solution} modulesTitle="Módulos" />);
+    expect(screen.getByText('Vende y factura')).toBeInTheDocument();
+    expect(screen.getByText(/Primer párrafo\.\s+Segundo párrafo\./)).toBeInTheDocument();
   });
 });

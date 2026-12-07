@@ -48,12 +48,12 @@ function SolutionPlans({ solution }: Pick<SaasSolutionDetailProps, 'solution'>) 
   return <SaasPlanList plans={solution.plans} solutionName={solution.name} />;
 }
 
-/** Tags, nombre (h1), descripción y acciones: 2/3 del ancho, junto a las capturas (1/3). */
+/** Tags, nombre (h1), frase corta y acciones: 2/3 del ancho, junto a las capturas (1/3). */
 function SolutionInfo({
   solution,
   actions,
 }: Pick<SaasSolutionDetailProps, 'solution' | 'actions'>) {
-  const { name, description, sector } = solution;
+  const { name, tagline, sector } = solution;
   return (
     <div className="flex flex-col items-start gap-5 lg:col-span-8">
       <ul className="flex flex-wrap gap-2" aria-label="Tags">
@@ -67,7 +67,9 @@ function SolutionInfo({
       </ul>
       <div>
         <h1 className="text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-5xl">{name}</h1>
-        <p className="mt-3 text-base leading-relaxed text-body sm:text-lg">{description}</p>
+        {tagline ? (
+          <p className="mt-3 text-lg leading-relaxed text-body sm:text-xl">{tagline}</p>
+        ) : null}
       </div>
       {actions}
     </div>
@@ -75,8 +77,9 @@ function SolutionInfo({
 }
 
 /**
- * Detalle completo de una solución (`/saas/<código>`): capturas con tags, nombre y descripción;
- * después, en secciones propias, todos los módulos y el comparador de planes (u oferta a medida).
+ * Detalle completo de una solución (`/saas/<código>`): capturas con tags, nombre y frase corta;
+ * debajo, a todo el ancho, la descripción (respeta sus saltos de línea); después, en secciones
+ * propias, todos los módulos y el comparador de planes (u oferta a medida).
  */
 export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolutionDetailProps) {
   const { name, screenshots } = solution;
@@ -88,6 +91,11 @@ export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolu
         </div>
         <SolutionInfo solution={solution} actions={actions} />
       </div>
+      {solution.description && solution.description !== solution.tagline ? (
+        <p className="text-base leading-relaxed whitespace-pre-line text-body sm:text-lg">
+          {solution.description}
+        </p>
+      ) : null}
       {solution.modules.length > 0 ? (
         <div className="border-t border-line pt-10">
           <SaasModuleList

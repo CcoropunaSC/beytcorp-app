@@ -7,8 +7,6 @@ export const saasCopy = {
   title: 'Plataformas listas para operar desde el primer día',
   description:
     'Soluciones en la nube listas para usar, sin largos procesos de implementación. Elige la que mejor se adapte a tu negocio y comienza a trabajar.',
-  /** Título de los módulos en la tarjeta de `/saas` (destacados). */
-  modulesTitle: 'Módulos destacados',
   /** Título de la sección con todos los módulos en el detalle. */
   allModulesTitle: 'Módulos incluidos',
   /** La central respondió sin SaaS publicados. */
