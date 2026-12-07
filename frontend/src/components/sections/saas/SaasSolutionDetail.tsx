@@ -48,14 +48,14 @@ function SolutionPlans({ solution }: Pick<SaasSolutionDetailProps, 'solution'>) 
   return <SaasPlanList plans={solution.plans} solutionName={solution.name} />;
 }
 
-/** Tags, nombre (h1), descripción y acciones (columna derecha, junto a las capturas). */
+/** Tags, nombre (h1), descripción y acciones: 2/3 del ancho, junto a las capturas (1/3). */
 function SolutionInfo({
   solution,
   actions,
 }: Pick<SaasSolutionDetailProps, 'solution' | 'actions'>) {
   const { name, description, sector } = solution;
   return (
-    <div className="flex flex-col items-start gap-5 lg:col-span-5">
+    <div className="flex flex-col items-start gap-5 lg:col-span-8">
       <ul className="flex flex-wrap gap-2" aria-label="Tags">
         {sector.tags.map((tag) => (
           <li key={tag}>
@@ -83,7 +83,7 @@ export function SaasSolutionDetail({ solution, modulesTitle, actions }: SaasSolu
   return (
     <article className="flex flex-col gap-10">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-4">
           <ScreenshotViewer screenshots={coverScreenshots(name, screenshots)} />
         </div>
         <SolutionInfo solution={solution} actions={actions} />

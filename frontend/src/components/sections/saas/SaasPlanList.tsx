@@ -1,7 +1,9 @@
 'use client';
 
 import CheckIcon from '@heroicons/react/20/solid/CheckIcon';
+import InformationCircleIcon from '@heroicons/react/20/solid/InformationCircleIcon';
 import { useId, useState } from 'react';
+import { Tooltip } from '@/components/app/Tooltip';
 import { Button } from '@/components/ui/button/Button';
 import { WhatsAppIcon } from '@/components/ui/whatsapp/WhatsAppIcon';
 import { whatsappLink } from '@/lib/contact';
@@ -50,12 +52,26 @@ function PlanPrice({ plan, cycle }: { plan: SaasPlanSummary; cycle: Cycle }) {
   );
 }
 
-/** `Etiqueta: valor`: la etiqueta a la izquierda y el valor resaltado a la derecha. */
+/** Etiqueta y, si tiene ayuda, un ícono que la muestra en un tooltip (cursor, teclado o toque). */
+function BenefitLabel({ item }: { item: PlanBenefit }) {
+  if (!item.hint) return <span>{item.label}</span>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      {item.label}
+      <Tooltip content={item.hint} align="start">
+        <InformationCircleIcon aria-hidden="true" className="size-4 text-muted" />
+        <span className="sr-only">Más información sobre {item.label}</span>
+      </Tooltip>
+    </span>
+  );
+}
+
+/** `Etiqueta (ayuda): valor`: la etiqueta a la izquierda y el valor resaltado a la derecha. */
 function Benefit({ item }: { item: PlanBenefit }) {
-  if (!item.value) return <span>{item.label}</span>;
+  if (!item.value) return <BenefitLabel item={item} />;
   return (
     <span className="flex flex-1 items-baseline justify-between gap-3">
-      <span>{item.label}</span>
+      <BenefitLabel item={item} />
       <span className="text-right font-semibold text-ink tabular-nums">{item.value}</span>
     </span>
   );

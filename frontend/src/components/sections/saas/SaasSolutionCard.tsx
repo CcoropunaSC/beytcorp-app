@@ -35,11 +35,11 @@ function CardFooter({ name, href, more }: { name: string; href: string; more: nu
 }
 
 /**
- * Tarjeta de una solución en `/saas`: tags, nombre, descripción y hasta 4 módulos destacados.
- * Capturas, planes y todos los módulos están en su página de detalle.
+ * Tarjeta de una solución en `/saas`: tags, nombre, frase corta y hasta 4 módulos destacados.
+ * Descripción, capturas, planes y todos los módulos están en su página de detalle.
  */
 export function SaasSolutionCard({ solution, modulesTitle, href }: SaasSolutionCardProps) {
-  const { name, description, sector, modules } = solution;
+  const { name, tagline, sector, modules } = solution;
   const more = modules.length - CARD_MODULES;
   return (
     <Card interactive className="group flex h-full flex-col gap-7 p-6 sm:p-9">
@@ -58,7 +58,9 @@ export function SaasSolutionCard({ solution, modulesTitle, href }: SaasSolutionC
             {name}
           </Link>
         </h2>
-        <p className="mt-3 text-base leading-relaxed text-body sm:text-lg">{description}</p>
+        {tagline ? (
+          <p className="mt-3 text-base leading-relaxed text-body sm:text-lg">{tagline}</p>
+        ) : null}
       </div>
       <SaasModuleList
         title={modulesTitle}

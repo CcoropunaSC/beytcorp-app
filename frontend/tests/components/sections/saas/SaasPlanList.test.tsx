@@ -126,3 +126,17 @@ describe('comparador de planes', () => {
     );
   });
 });
+
+describe('beneficio con ayuda', () => {
+  it('muestra la etiqueta, el valor y la ayuda como tooltip', () => {
+    const plans = [
+      plan('pro', '100', undefined, {
+        highlights: [{ label: 'Usuarios', hint: 'incluye admin', value: '3' }],
+      }),
+    ];
+    render(<SaasPlanList plans={plans} solutionName="Beyt POS" />);
+    expect(screen.getByText('Usuarios')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByRole('tooltip')).toHaveTextContent('incluye admin');
+  });
+});

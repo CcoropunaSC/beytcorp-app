@@ -20,7 +20,7 @@ export function ScreenshotViewer({ screenshots }: ScreenshotViewerProps) {
     <div className="flex flex-col gap-4">
       <DeviceFrame
         {...current}
-        sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 100vw"
+        sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, 100vw"
       />
       {screenshots.length > 1 ? (
         <ThumbnailList screenshots={screenshots} active={active} onSelect={setActive} />

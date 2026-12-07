@@ -148,3 +148,27 @@ describe('beneficios del plan («Etiqueta: valor»)', () => {
     ]);
   });
 });
+
+describe('beneficios con ayuda («Etiqueta (ayuda): valor»)', () => {
+  it.each([
+    ['Usuarios (incluye admin): 3', { label: 'Usuarios', hint: 'incluye admin', value: '3' }],
+    ['Usuarios(incluye admin): 3', { label: 'Usuarios', hint: 'incluye admin', value: '3' }],
+    [
+      'Soporte (nota: horario de Lima): 24/7',
+      { label: 'Soporte', hint: 'nota: horario de Lima', value: '24/7' },
+    ],
+    ['Facturación (SUNAT)', { label: 'Facturación', hint: 'SUNAT' }],
+    ['Usuarios (): 3', { label: 'Usuarios ()', value: '3' }],
+    ['Plan (anual) con descuento', { label: 'Plan (anual) con descuento' }],
+    ['(solo ayuda): 3', { label: '(solo ayuda)', value: '3' }],
+  ])('«%s»', (line, expected) => {
+    expect(parseBenefit(line)).toEqual(expected);
+  });
+
+  it('la tarjeta usa la frase corta y el detalle la descripción', () => {
+    const solution = toSolution({ ...product, tagline: 'Vende más', description: 'Larga' });
+    expect(solution.tagline).toBe('Vende más');
+    expect(solution.description).toBe('Larga');
+    expect(toSolution({ ...product, tagline: null }).tagline).toBeUndefined();
+  });
+});

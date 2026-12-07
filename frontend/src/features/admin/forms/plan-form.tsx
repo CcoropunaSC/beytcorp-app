@@ -85,11 +85,13 @@ function BenefitsField() {
     <TextareaField
       id="plan-description"
       name="description"
-      label="Beneficios (uno por línea; «Etiqueta: valor» resalta el valor en la web)"
+      label="Beneficios (uno por línea; «Etiqueta (ayuda): valor»: ayuda en tooltip y valor resaltado)"
       optional
       rows={4}
       maxLength={500}
-      placeholder={'Usuarios: 3\nCréditos mensuales: 1,000\nFacturación electrónica'}
+      placeholder={
+        'Usuarios (incluye al administrador): 3\nCréditos mensuales: 1,000\nFacturación electrónica'
+      }
     />
   );
 }

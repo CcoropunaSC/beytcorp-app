@@ -12,15 +12,29 @@ function tone(accent: string): AccentTone {
 /** Separa etiqueta y valor: el primer `: ` (con espacio, para no cortar `9:00` ni `1:1`). */
 const BENEFIT_SEPARATOR = ': ';
 
-/**
- * Un beneficio a partir de su línea: `Usuarios: 3` → `{ label: 'Usuarios', value: '3' }`. Sin
- * `: `, o con la etiqueta o el valor vacíos, la línea completa es la etiqueta.
- */
-export function parseBenefit(line: string): PlanBenefit {
+/** Etiqueta con ayuda entre paréntesis al final, y lo que sigue (vacío o `: valor`). */
+const BENEFIT_WITH_HINT = /^([^()]+?)\s*\(([^()]+)\)(.*)$/;
+
+/** `Usuarios: 3` → etiqueta y valor; sin `: `, o con alguna parte vacía, todo es la etiqueta. */
+function splitValue(line: string): PlanBenefit {
   const index = line.indexOf(BENEFIT_SEPARATOR);
   const label = line.slice(0, index).trim();
   const value = line.slice(index + BENEFIT_SEPARATOR.length).trim();
   return index > 0 && label && value ? { label, value } : { label: line };
+}
+
+/**
+ * Un beneficio a partir de su línea: `Usuarios (incluye admin): 3` → etiqueta «Usuarios», ayuda
+ * «incluye admin» y valor «3». La ayuda (paréntesis al final de la etiqueta) puede llevar `: `.
+ */
+export function parseBenefit(line: string): PlanBenefit {
+  const match = BENEFIT_WITH_HINT.exec(line);
+  const [, label = '', hint = '', rest = ''] = match ?? [];
+  if (!match || !hint.trim() || (rest && !rest.startsWith(BENEFIT_SEPARATOR))) {
+    return splitValue(line);
+  }
+  const value = rest.slice(BENEFIT_SEPARATOR.length).trim();
+  return { label: label.trim(), hint: hint.trim(), ...(value ? { value } : {}) };
 }
 
 /** Beneficios del plan: una línea de su descripción por beneficio (las vacías se omiten). */
@@ -65,6 +79,7 @@ export function toSolution(product: PublicProduct): SaasSolution {
   return {
     id: product.code,
     name: product.name,
+    ...(product.tagline ? { tagline: product.tagline } : {}),
     description: product.description ?? product.tagline ?? '',
     // `?.`: tolera una respuesta en caché anterior a los tags (despliegue o revalidación).
     sector: { tags: product.tags?.length ? product.tags : ['SaaS'], tone: tone(product.accent) },
